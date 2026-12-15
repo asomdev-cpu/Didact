@@ -1,0 +1,155 @@
+# Publication : à chaque tag vX.Y.Z, compile Didact pour Windows, macOS et Linux,
+# avec le moteur web (pour --export html), et crée la release GitHub avec les archives.
+#
+#   1. mettre `version = "X.Y.Z"` dans Cargo.toml (et committer)
+#   2. git tag vX.Y.Z && git push origin vX.Y.Z
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag existant à (re)publier, ex. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  # Le tag doit correspondre à la version de Cargo.toml (sinon les archives porteraient un mauvais numéro)
+  version:
+    name: Vérifier la version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - name: Tag = version de Cargo.toml
+        run: |
+          cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "v$cargo_version" != "$TAG" ]; then
+            echo "::error::Le tag $TAG ne correspond pas à la version de Cargo.toml ($cargo_version)"
+            exit 1
+          fi
+
+  # Moteur WebAssembly (web/pkg), identique pour toutes les plateformes
+  wasm:
+    name: Moteur web
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # Même version que la dépendance wasm-bindgen de Cargo.toml (=0.2.129)
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.129
+      - name: Compilation (web/build.sh)
+        run: sh web/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-pkg
+          path: web/pkg/
+
+  build:
+    name: ${{ matrix.name }}
+    needs: wasm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-22.04   # glibc plus ancienne : le binaire marche sur plus de distributions
+            target: x86_64-unknown-linux-gnu
+          - name: windows-x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - name: macos-arm64
+            os: macos-latest
+            target: aarch64-apple-darwin
+          - name: macos-x86_64
+            os: macos-latest
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build
+        run: cargo build --locked --release --bin didact --target ${{ matrix.target }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-pkg
+          path: web-pkg
+
+      # Archive : didact(.exe) + web/pkg à côté (trouvé automatiquement par --export html)
+      # + README, LICENSE et l'exemple
+      - name: Archive
+        shell: bash
+        run: |
+          dir="didact-$TAG-${{ matrix.name }}"
+          mkdir -p "$dir/web/pkg"
+          exe=didact
+          [ "$RUNNER_OS" = "Windows" ] && exe=didact.exe
+          cp "target/${{ matrix.target }}/release/$exe" "$dir/"
+          cp web-pkg/* "$dir/web/pkg/"
+          cp README.md Readme/LICENSE exemple.dct "$dir/"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z a "$dir.zip" "$dir" > /dev/null
+            echo "ASSET=$dir.zip" >> "$GITHUB_ENV"
+          else
+            tar czf "$dir.tar.gz" "$dir"
+            echo "ASSET=$dir.tar.gz" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.name }}
+          path: ${{ env.ASSET }}
+
+  release:
+    name: Publier la release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - name: Sommes de contrôle
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Créer ou mettre à jour la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "Didact $TAG" --generate-notes --verify-tag
+          fi

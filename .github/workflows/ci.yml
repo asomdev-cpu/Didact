@@ -1,0 +1,71 @@
+# Vérifications à chaque push et pull request : compilation, tests, --check sur les démos,
+# et compilation du moteur web (WebAssembly).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Build et tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # cpal (son) a besoin des en-têtes ALSA sous Linux
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --locked --release
+
+      - name: Tests
+        run: cargo test --locked --release
+
+      # Toutes les démos doivent passer --check sans erreur ni avertissement
+      # (code de sortie : 0 = OK, 1 = erreurs, 2 = avertissements)
+      - name: Vérifier les démos (--check)
+        shell: bash
+        run: |
+          status=0
+          for f in *.dct demo_audio/*.dct; do
+            echo "::group::$f"
+            if ./target/release/didact "$f" --check; then
+              echo "OK"
+            else
+              echo "::error file=$f::didact --check a échoué (code $?)"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
+
+  wasm:
+    name: Moteur web (WebAssembly)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Compilation wasm32
+        run: cargo build --locked --lib --release --target wasm32-unknown-unknown
