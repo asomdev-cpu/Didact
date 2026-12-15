@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Didact — galerie de démos</title>
+  <meta name="description" content="Animations éducatives écrites en Didact et rendues directement dans le navigateur.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="contenu">
+    <h1>Didact</h1>
+    <p>Des animations éducatives écrites dans un simple fichier texte <code>.dct</code>, rendues ici directement dans votre navigateur (WebAssembly). Cliquez sur une démo pour la lancer et lire son code.</p>
+    <nav>
+      <a href="https://github.com/asomdev-cpu/Didact">Code source sur GitHub</a>
+      <a href="https://github.com/asomdev-cpu/Didact/blob/main/Readme/WEB.md">Mettre un lecteur dans sa page</a>
+    </nav>
+  </div>
+</header>
+<main id="galerie"></main>
+<footer>Le moteur (environ 10 Mo) est téléchargé une fois, puis gardé en cache par le navigateur.</footer>
+<script type="module">
+import { SECTIONS } from "./demos.js";
+import { initDidact } from "./didact.js";
+
+const main = document.getElementById("galerie");
+const vignettes = [];
+for (const section of SECTIONS) {
+  const h2 = document.createElement("h2");
+  h2.textContent = section.titre;
+  const grille = document.createElement("div");
+  grille.className = "grille";
+  for (const d of section.demos) {
+    const a = document.createElement("a");
+    a.className = "carte";
+    a.href = "voir.html?d=" + encodeURIComponent(d.id);
+    a.innerHTML = `<canvas class="vignette" width="480" height="270"></canvas>
+      <div class="corps"><span class="duree"></span><h3></h3><p></p></div>`;
+    a.querySelector("h3").textContent = d.titre;
+    a.querySelector("p").textContent = d.texte;
+    grille.append(a);
+    vignettes.push({ demo: d, carte: a });
+  }
+  main.append(h2, grille);
+}
+
+// Vignettes : une image de chaque démo, rendue par le moteur au moment où la carte devient visible
+const { Player } = await initDidact();
+const dessiner = async ({ demo, carte }) => {
+  try {
+    const texte = await (await fetch("demos/" + demo.fichier)).text();
+    const player = new Player(texte);
+    const duree = player.duration();
+    const t = demo.vignette ?? duree * 0.5;
+    const canvas = carte.querySelector("canvas");
+    const pixels = player.render(t, canvas.width, canvas.height);
+    canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(pixels.buffer), canvas.width, canvas.height), 0, 0);
+    carte.querySelector(".duree").textContent = duree >= 60 ? `${Math.floor(duree / 60)} min ${Math.round(duree % 60)} s` : `${Math.round(duree)} s`;
+    player.free();
+  } catch (e) {
+    console.warn(demo.fichier, e);
+  }
+};
+const observer = new IntersectionObserver((entrees) => {
+  for (const e of entrees) {
+    if (!e.isIntersecting) continue;
+    observer.unobserve(e.target);
+    dessiner(vignettes.find((v) => v.carte === e.target));
+  }
+}, { rootMargin: "200px" });
+for (const v of vignettes) observer.observe(v.carte);
+</script>
+</body>
+</html>
