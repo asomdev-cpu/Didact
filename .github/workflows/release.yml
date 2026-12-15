@@ -117,7 +117,9 @@ jobs:
           [ "$RUNNER_OS" = "Windows" ] && exe=didact.exe
           cp "target/${{ matrix.target }}/release/$exe" "$dir/"
           cp web-pkg/* "$dir/web/pkg/"
-          cp README.md Readme/LICENSE exemple.dct "$dir/"
+          cp README.md exemple.dct "$dir/"
+          # LICENSE : à la racine (après la PR de nettoyage) ou encore dans Readme/
+          if [ -f LICENSE ]; then cp LICENSE "$dir/"; else cp Readme/LICENSE "$dir/"; fi
           if [ "$RUNNER_OS" = "Windows" ]; then
             7z a "$dir.zip" "$dir" > /dev/null
             echo "ASSET=$dir.zip" >> "$GITHUB_ENV"
