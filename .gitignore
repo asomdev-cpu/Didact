@@ -4,3 +4,11 @@ web/pkg/
 # Voix : modèles téléchargés et fichiers générés par --voice
 /voix/
 *_voix/
+
+# Exports générés (--export mp4 / html / audio, --png) : à produire avec didact, pas à versionner
+*.mp4
+*.mp3
+*.png
+!images/*.png
+*.html
+!web/index.html
