@@ -1,6 +1,6 @@
 # Didact — Spécification du langage
 
-**Version 0.2.** Référence complète : tout ce qui est écrit ici est implémenté. Fiche d'une page : [REFERENCE.md](REFERENCE.md). Choix de conception : [DECISIONS.md](DECISIONS.md).
+**Version 1.0 (stable).** Référence complète : tout ce qui est écrit ici est implémenté, sauf le dessin de `raw.matplotlib` (§13). Un fichier valide en 1.0 le reste dans toutes les versions 1.x : elles ne font qu'ajouter. Fiche d'une page : [REFERENCE.md](REFERENCE.md). Choix de conception : [DECISIONS.md](DECISIONS.md).
 
 1. [Fichier](#1-fichier) · 2. [`[config]`](#2-config) · 3. [`[figures]`](#3-figures) · 4. [Valeurs](#4-valeurs) · 5. [Propriétés communes](#5-propriétés-communes) · 6. [Figures 2D](#6-figures-2d) · 7. [Positions dynamiques](#7-positions-dynamiques) · 8. [`[timeline]`](#8-timeline) · 9. [Animations](#9-animations) · 10. [3D](#10-3d) · 11. [Outils](#11-outils) · 12. [Recettes](#12-recettes) · 13. [Limites](#13-limites)
 
@@ -483,7 +483,7 @@ JSON de `--check` : `{severity, code, line, time, figure, other, message}`, code
 
 ## 13. Limites
 
-- `raw.matplotlib` est accepté par le validateur mais pas encore dessiné.
+- `raw.matplotlib` est accepté par le validateur mais pas dessiné en 1.0 (gardé pour la compatibilité future ; utiliser les types natifs).
 - Un fichier par projet (pas de fichiers `.cfg` / `.spc` / `.tl` séparés).
 - Pas de boucle ni de variable dans `[timeline]` : un algorithme pas à pas s'écrit bloc par bloc.
 - Le nombre de pas d'une trajectoire et la finesse d'un maillage sont fixés pour toute l'animation.

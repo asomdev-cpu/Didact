@@ -1,6 +1,6 @@
 # Didact — Journal de design et avancement
 
-**Version : 0.2**
+**Version : 1.0**
 
 Ce document garde la trace des décisions importantes prises pendant le développement, avec leur raisonnement. Permet d'éviter de remettre en question des choix déjà tranchés, et de comprendre le **pourquoi** derrière le **quoi**.
 
@@ -35,7 +35,7 @@ Ce document garde la trace des décisions importantes prises pendant le dévelop
 
 ### Métriques
 
-- Versions de la spec : v0.1 (initiale), v0.2 (actuelle, plus détaillée et restructurée)
+- Versions de la spec : v0.1 (initiale), v0.2 (plus détaillée et restructurée), v1.0 (actuelle, stable)
 - Licence : MIT
 - Plateforme cible : Windows, Mac, Linux (natif) + Navigateur (WASM)
 - Langage : Rust
@@ -148,7 +148,7 @@ Les trois variantes donnent exactement la même image.
 - Boîtes calculées par le renderer lui-même (une variante qui ne dessine rien et note la boîte de chaque figure), à chaque bloc, à chaque fin d'animation et toutes les 0,25 s. Les figures `pixels` ne calculent pas leurs couleurs pendant la vérification.
 - **Hors du cadre :** toute figure, au-delà de 2 px (sur une image de 1080 px de haut). Signalé une fois par figure : premier instant, côtés, plus grand débordement.
 - **Chevauchements :** seulement entre textes (`text`, `equation`, `latex`, `raw.latex`, `table`), quand plus de 10 % de la plus petite boîte est recouverte. Les autres chevauchements (étiquette sur une courbe, texte sur une figure) sont trop souvent voulus. Un texte qui apparaît ou disparaît (opacité < 95 %) est ignoré : un fondu enchaîné au même endroit est voulu.
-- **Le signaler comme voulu (provisoire, à valider) :** propriété `allow : outside`, `allow : overlap` ou `allow : [outside, overlap]` sur la figure.
+- **Le signaler comme voulu (validé pour la v1) :** propriété `allow : outside`, `allow : overlap` ou `allow : [outside, overlap]` sur la figure.
 - Une figure qui ne peut pas être dessinée (propriété manquante découverte au rendu) est aussi signalée, comme erreur.
 
 #### Sortie des erreurs exploitable par machine ✅ (`--check --format json`)
@@ -681,6 +681,12 @@ Une figure placée dans un repère est coupée à son cadre (voir « Caméra 2D 
 
 **Raisonnement :** une personne peut ignorer un avertissement, mais une IA qui relance `--check` le verrait à chaque fois, « corrigerait » un effet voulu, et le code de retour ne serait jamais 0. Un texte sur une forme (étiquette sur une courbe) est normal, donc pas signalé.
 
+### `raw.matplotlib` gardé, non dessiné en v1
+
+**Décision :** le type reste dans le langage 1.0, accepté par le validateur, mais il n'est pas dessiné.
+
+**Raisonnement :** le retirer casserait la place prévue pour l'escape hatch ; l'implémenter (Python en sous-processus derrière `--allow-raw`, natif seulement) retarderait la v1. Les types natifs (`plot`, `axes`, `surface`…) couvrent les graphes courants.
+
 ### Remarques d'hygiène dans `--check`
 
 **Décision :** figure jamais affichée ni utilisée, style ou paramètre jamais utilisé : signalés comme remarques (`info`), sans changer le code de retour.
@@ -839,7 +845,13 @@ Idées qui ont été discutées et rejetées explicitement.
 
 ## Changelog des versions du langage
 
-### v0.2 (en cours)
+### v1.0 (stable)
+- Langage figé : un fichier valide en 1.0 le reste dans toutes les versions 1.x, qui ne font qu'ajouter
+- `allow : outside | overlap | [outside, overlap]` validé tel quel
+- `raw.matplotlib` gardé dans le langage, accepté par le validateur mais pas dessiné (voir SPEC §13)
+- Aucun autre changement par rapport à la v0.2
+
+### v0.2
 - Graphes : boucles `A->A`, arêtes réciproques courbes, `initial` et `accepting` (automates), étiquettes entre guillemets ; `part=` vise aussi un nœud, une arête ou une case dans les positions (`above(g, 1%, part="B")`) et `frame`
 - Cohérence : `offset` (et non `pos`) pour le décalage d'un groupe ; `font` retiré des textes (`size` seul ; `font` reste sur `graph` et `array`) ; `frame` (et non `axes`) pour l'affichage du repère d'une `scene3d` ; blocs de la timeline dans l'ordre du temps (erreur sinon) ; `comment : "Texte"` avec une seule langue ; action de timeline inconnue : erreur ; instants relatifs `+d =>` retirés (`didact shift` sert à insérer) ; `move(to=)` pose le point de `pos` (ancre) ; deux animations contradictoires en même temps : erreur
 - Audit et tests à l'aveugle (des IA n'ayant que la doc reproduisent des vidéos) : calculs dans les listes et couples (`[0, 2*pi]`) ; `line extend`, type `brace`, polygone régulier (`sides`), positions `start` / `end` / `vertex` / `side`, `offset` au bout d'une flèche ; `rotate(..., around=)`, `swap` sur un `array` ; `decimal : comma` ; `\"` dans une chaîne ; sous-titres dans `--png` ; `riemann` en fondu quand `n` est animé ; rayon sans unité refusé hors repère (cercle, arc) ; noms de fonctions de position réservés ; erreurs claires pour guillemet ou crochet non fermé, `nan`, durées absurdes ; une figure qui ferait planter le calcul devient une erreur ; section Recettes de la SPEC
