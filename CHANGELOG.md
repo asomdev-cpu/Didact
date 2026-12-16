@@ -18,6 +18,8 @@ Première version stable.
 - **Programmes publiés** pour Linux, Windows et macOS (Apple Silicon et Intel), avec le moteur web pour `--export html`, et leurs sommes de contrôle.
 - **Galerie de démos web** (GitHub Pages) : toutes les démos jouables dans le navigateur.
 - **Intégration continue** : compilation et tests sur les trois systèmes, `--check` sur toutes les démos, compilation WebAssembly.
+- **Relecture pédagogique** `didact cours.dct --review` : rythme, vitesse de lecture des sous-titres, questions sans temps de réflexion, temps morts, figures oubliées… selon un profil de vidéo (`# grille : intuition`, `rigoureux`…), avec `# voulu :` pour signaler un choix délibéré. Ne change pas le langage.
+- **Guide pédagogique** [Readme/PEDAGOGIE.md](Readme/PEDAGOGIE.md) pour qui écrit une vidéo, humain ou IA.
 - **Voix** : `didact-voix.txt` propose Pocket TTS (Kyutai) pour `--voice`, la voix intégrée de Didact Studio ; Piper reste donné en exemple.
 - Documentation : README en anglais (`README.en.md`), guide de contribution, modèles d'issue, ce journal.
 - Dépôt nettoyé : exports générés retirés, licence à la racine, prérequis système dans le README.

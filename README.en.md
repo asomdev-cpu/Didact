@@ -84,6 +84,7 @@ cargo run --release -- course.dct --export mp4 --lang EN  # English subtitles â†
 cargo run --release -- course.dct --export html           # standalone web page
 cargo run --release -- course.dct --voice                 # comments read aloud by a TTS voice
 cargo run --release -- course.dct --export audio          # sound only, as MP3 ("podcast")
+cargo run --release -- course.dct --review                # teaching review: pacing, reading speed, dead time
 ```
 
 All options: `cargo run -- --help`.
@@ -96,6 +97,7 @@ All options: `cargo run -- --help`.
 | [SPEC.md](Readme/SPEC.md) | Authors: the complete reference for writing `.dct` files |
 | [ARCHITECTURE.md](Readme/ARCHITECTURE.md) | Developers: how the compiler works |
 | [DECISIONS.md](Readme/DECISIONS.md) | Everyone: design log, status, roadmap |
+| [PEDAGOGIE.md](Readme/PEDAGOGIE.md) | Everyone (and AIs): writing a video that actually teaches; `--review` checks pacing and reading speed |
 | [WEB.md](Readme/WEB.md) | Embedding an animation in a web page (`<didact-player>`) |
 
 ## Contributing
