@@ -94,7 +94,7 @@ L'objectif est d'arriver à un `cargo run -- exemple.dct` qui ouvre une fenêtre
 
 21. ~~**Export MP4** (avec ffmpeg)~~ ✅ (`--export mp4` : sous-titres incrustés, pistes audio mixées)
 22. ~~**Export HTML autonome**~~ ✅ (`--export html` : un seul fichier, s'ouvre sans serveur)
-23. ~~**Mode podcast (TTS)**~~ ✅ (`--voice` + `didact-voix.txt`, `--export audio`) — Décidé : si une phrase lue dure plus longtemps que l'écart avant le commentaire suivant, **l'animation attend** que la phrase soit finie (comme manim-voiceover). D'abord on avait choisi « avertir sans couper », mais les voix se superposaient et devenaient inaudibles. Décidé : Didact ne dépend d'aucun modèle de voix ; il appelle un programme de synthèse vocale externe choisi par l'utilisateur (comme ffmpeg), qui renvoie un fichier audio par commentaire. Pour commencer : un modèle open source léger qui tourne sur processeur (Piper ou Kokoro). Sortie : la voix est jouée partout (fenêtre, web, MP4, HTML) ; `--export audio` donne le son seul.
+23. ~~**Mode podcast (TTS)**~~ ✅ (`--voice` + `didact-voix.txt`, `--export audio`) — Décidé : si une phrase lue dure plus longtemps que l'écart avant le commentaire suivant, **l'animation attend** que la phrase soit finie (comme manim-voiceover). D'abord on avait choisi « avertir sans couper », mais les voix se superposaient et devenaient inaudibles. Décidé : Didact ne dépend d'aucun modèle de voix ; il appelle un programme de synthèse vocale externe choisi par l'utilisateur (comme ffmpeg), qui renvoie un fichier audio par commentaire. Pour commencer : un modèle open source léger qui tourne sur processeur (Piper ou Kokoro). Depuis décembre 2026, `didact-voix.txt` propose Pocket TTS de Kyutai, la voix intégrée de Didact Studio (choisie après comparaison avec Piper). Sortie : la voix est jouée partout (fenêtre, web, MP4, HTML) ; `--export audio` donne le son seul.
 
 ### Phase 7 — Écosystème
 
@@ -131,7 +131,7 @@ Les trois variantes donnent exactement la même image.
 
 **Fait :** profil Cargo `web` (LTO, une seule unité de compilation, `panic = "abort"` : effet sur la taille non mesurable ici, la cible WebAssembly n'est pas installable dans cet environnement), noms de fonctions retirés par `wasm-bindgen`, `wasm-opt -O2` facultatif (`-Opt`). Écarté : `-Oz` et `opt-level = "z"` (trop lents pour un moteur de rendu).
 
-**Ce qui reste :** environ 10 Mo transférés, à cause de Typst (bibliographies, coloration de code, dictionnaires de césure, impossibles à désactiver). Aller plus bas demande de changer de compositeur pour le web (voir « À décider »).
+**Ce qui reste :** environ 10 Mo transférés, à cause de Typst (bibliographies, coloration de code, dictionnaires de césure, impossibles à désactiver). Aller plus bas demande de changer de compositeur pour le web : pas prévu pour l'instant.
 
 #### Vérifier le cadre et les chevauchements avant le rendu ✅ (`--check`)
 

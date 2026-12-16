@@ -107,7 +107,7 @@ jobs:
           path: web-pkg
 
       # Archive : didact(.exe) + web/pkg à côté (trouvé automatiquement par --export html)
-      # + README, LICENSE et l'exemple
+      # + README (fr, en), CHANGELOG, LICENSE, l'exemple et la configuration de la voix
       - name: Archive
         shell: bash
         run: |
@@ -117,7 +117,7 @@ jobs:
           [ "$RUNNER_OS" = "Windows" ] && exe=didact.exe
           cp "target/${{ matrix.target }}/release/$exe" "$dir/"
           cp web-pkg/* "$dir/web/pkg/"
-          cp README.md exemple.dct "$dir/"
+          cp README.md README.en.md CHANGELOG.md exemple.dct didact-voix.txt "$dir/"
           # LICENSE : à la racine (après la PR de nettoyage) ou encore dans Readme/
           if [ -f LICENSE ]; then cp LICENSE "$dir/"; else cp Readme/LICENSE "$dir/"; fi
           if [ "$RUNNER_OS" = "Windows" ]; then
