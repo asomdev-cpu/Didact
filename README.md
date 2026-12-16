@@ -2,7 +2,7 @@
 
 > Langage de description d'animations éducatives — style 3Blue1Brown, accessible à tous, embarquable partout.
 
-**Statut :** prototype fonctionnel — 2D et 3D, fenêtre, export MP4, HTML et audio, voix de synthèse.
+**Statut :** version 0.2.0 — 2D et 3D, LaTeX, fenêtre interactive, export PNG, MP4, HTML et audio, voix de synthèse, lecteur web (WebAssembly).
 
 ---
 
@@ -71,10 +71,33 @@ Le compilateur lit ce fichier et ouvre une fenêtre avec l'animation — comme m
 
 ## Installation et test
 
+### Prérequis
+
+| Outil | Obligatoire ? | Pour quoi |
+|---|---|---|
+| [Rust](https://rustup.rs) (via rustup) | oui | compiler Didact |
+| ALSA (`libasound2-dev`) + `pkg-config` | oui, **sous Linux** | le son (crate `cpal`) ; sans eux la compilation échoue |
+| [ffmpeg](https://ffmpeg.org) | pour `--export mp4` et `--export audio` | encodage vidéo et audio |
+| Piper ou autre synthèse vocale | pour `--voice` | voir `didact-voix.txt` |
+| cible `wasm32-unknown-unknown` + `wasm-bindgen-cli` | pour le web et `--export html` | voir [Readme/WEB.md](Readme/WEB.md) |
+
+Sous Debian / Ubuntu :
+
 ```bash
-# Installer Rust : https://rustup.rs
+sudo apt install pkg-config libasound2-dev   # obligatoire
+sudo apt install ffmpeg                      # facultatif : exports MP4 et audio
+```
+
+Fedora : `sudo dnf install pkgconf-pkg-config alsa-lib-devel`. Arch : `sudo pacman -S pkgconf alsa-lib`.
+Windows et macOS n'ont besoin de rien de plus que Rust (ffmpeg reste nécessaire pour les exports).
+
+### Compiler et lancer
+
+```bash
 cargo build
-cargo run -- exemple.dct
+cargo run -- exemple.dct          # ouvre la fenêtre
+cargo run -- exemple.dct --check  # vérifie le fichier sans l'ouvrir
+cargo test
 ```
 
 Exports :
@@ -96,27 +119,40 @@ Toutes les options : `cargo run -- --help`.
 ```
 didact/
 ├── README.md            ← ce fichier
+├── LICENSE              ← licence MIT
 ├── Readme/              ← REFERENCE, SPEC, ARCHITECTURE, DECISIONS, WEB
-├── demo_*.dct           ← démos (une par thème)
+├── demo_*.dct           ← démos (une par thème) ; demo_audio/ : démo avec sons
 ├── exemple.dct          ← exemple complet
+├── didact-voix.txt      ← configuration de la voix de synthèse (--voice)
+├── assets/              ← polices et paquets Typst embarqués
+├── images/              ← images utilisées par les démos
+├── web/                 ← lecteur web <didact-player> et scripts de compilation WASM
 ├── Cargo.toml
 └── src/
     ├── main.rs          ← point d'entrée CLI
-    ├── lexer.rs         ← tokenisation
-    ├── ast.rs           ← structures de données
-    └── parser.rs        ← parser récursif descendant
+    ├── lib.rs           ← le moteur (aussi compilé en WebAssembly)
+    ├── lexer.rs, parser.rs, ast.rs   ← lecture du fichier .dct
+    ├── resolver.rs, validator.rs, check.rs   ← résolution et vérifications
+    ├── model.rs         ← modèle de la scène
+    ├── runtime/         ← timeline et animations
+    ├── renderer/        ← dessin (2D, 3D, LaTeX via Typst, morphing…)
+    ├── output/          ← fenêtre, MP4, HTML, audio, voix
+    └── web.rs           ← interface JavaScript
 ```
+
+Les fichiers produits par les exports (`.mp4`, `.mp3`, `.html`, `.png`) ne sont pas versionnés : on les régénère avec `didact`.
 
 ---
 
 ## Contribuer
 
-Le projet est aux tout débuts. Pour contribuer :
+Pour contribuer :
 
 1. Lire `Readme/REFERENCE.md` puis `Readme/SPEC.md` (comprendre le langage)
-2. Lire `ARCHITECTURE.md` (comprendre le compilateur)
-3. Lire `DECISIONS.md` (voir ce qui est prioritaire)
-4. Ouvrir une issue ou une PR
+2. Lire `Readme/ARCHITECTURE.md` (comprendre le compilateur)
+3. Lire `Readme/DECISIONS.md` (voir ce qui est prioritaire)
+4. Vérifier que `cargo test` passe
+5. Ouvrir une issue ou une PR
 
 ---
 
