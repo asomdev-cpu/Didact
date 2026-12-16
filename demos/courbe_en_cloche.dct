@@ -1,0 +1,154 @@
+# ─────────────────────────────────────────────
+#  La courbe en cloche : le théorème central limite
+#  Mini-cours narré (voix : didact demos/courbe_en_cloche.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+decimal   : comma
+
+[figures]
+
+defparam n = 1
+
+deffigure titre =
+    type    : text
+    content : "La courbe en cloche"
+    pos     : (50%, 56%)
+    size    : 80px
+
+deffigure sous_titre =
+    type    : text
+    content : "pourquoi le hasard devient prévisible"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+deffigure r =
+    type   : axes
+    from   : (5%, 8%)
+    to     : (62%, 92%)
+    xrange : [0, 1]
+    yrange : [0, 5]
+    equal  : false
+    step   : (0.25, 1)
+    xlabel : "valeur"
+    color  : #6B7280
+
+deffigure histo =
+    type    : histogram
+    axes    : r
+    count   : 20000
+    sample  : sum(j, 1, round(n), rand(20*k + j))/round(n)
+    bins    : 40
+    range   : [0, 1]
+    density : true
+    fill    : #60A5FA
+    color   : #2563EB
+
+deffigure gauss =
+    type   : plot
+    axes   : r
+    expr   : sqrt(6*n/pi)*exp(-6*n*(x - 0.5)^2)
+    color  : #DC2626
+    stroke : 4px
+    layer  : 2
+
+deffigure compteur =
+    type    : text
+    content : "tirages par moyenne : $#{round(n):0}$"
+    pos     : (81%, 80%)
+    size    : 44px
+    color   : #1E3A8A
+
+deffigure de1 =
+    type    : text
+    content : "$x_1 = \text{hasard entre 0 et 1}$"
+    pos     : (81%, 66%)
+    size    : 34px
+    color   : #4B5563
+
+deffigure de2 =
+    type    : text
+    content : "$\dfrac{x_1 + x_2 + \dots + x_n}{n}$"
+    pos     : (81%, 64%)
+    size    : 40px
+    color   : #4B5563
+
+deffigure nom_gauss =
+    type    : text
+    content : "loi normale"
+    pos     : (81%, 44%)
+    size    : 44px
+    color   : #DC2626
+
+deffigure tcl =
+    type    : text
+    content : |
+        Théorème central limite :
+        la moyenne de nombreux effets
+        indépendants suit une cloche,
+        quelle que soit leur loi.
+    pos     : (81%, 26%)
+    size    : 34px
+    color   : #1E3A8A
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "La courbe en cloche est partout : la taille des gens, les erreurs de mesure, les notes d'un examen. Pourquoi elle, et pas une autre ?"
+}
+
+8.000 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [r fadein(1s), histo grow(1.2s), compteur fadein(0.8s), de1 fadein(0.8s)]
+    comment : "Tirons un nombre au hasard entre zéro et un, vingt mille fois, et comptons combien tombent dans chaque tranche. Toutes les valeurs ont la même chance : l'histogramme est plat."
+}
+
+19.000 => {
+    end     : [de1 fadeout(0.4s)]
+    start   : [de2 fadein(0.8s)]
+    comment : "Avant de continuer, une question. Si on fait la moyenne de deux tirages, au lieu d'un seul, à quoi ressemblera l'histogramme ? Toujours plat ?"
+}
+
+25.000 => {
+    anim    : [n to(2, 1.5s)]
+    comment : "Voyons. Pas du tout plat : le milieu devient bien plus fréquent que les bords."
+}
+
+32.000 => {
+    comment : "Pour obtenir une moyenne proche de zéro, il faudrait que les deux tirages soient petits en même temps. C'est rare. Alors qu'un grand et un petit, qui donnent le milieu, c'est courant."
+}
+
+42.000 => {
+    anim    : [n to(3, 1.5s)]
+    comment : "Avec trois tirages, les bords s'arrondissent."
+}
+
+46.500 => {
+    anim    : [n to(12, 9s, ease=ease_in)]
+    comment : "Et plus on fait la moyenne de tirages, plus la forme se resserre autour du milieu, et plus elle ressemble à une cloche bien précise."
+}
+
+56.500 => {
+    start   : [gauss draw(1.5s), nom_gauss fadein(1s)]
+    comment : "Cette cloche, c'est la loi normale, la courbe de Gauss."
+}
+
+61.500 => {
+    start   : [tcl fadein(1.5s)]
+    comment : "C'est le théorème central limite : une moyenne de nombreux petits effets indépendants suit presque toujours cette cloche, quelle que soit la loi de départ."
+}
+
+70.000 => {
+    anim    : [n to(5, 4s)]
+    comment : "Voilà pourquoi on la croise partout. La taille d'une personne, par exemple, résulte de milliers de petits facteurs qui s'additionnent."
+}
+
+78.000 => {
+    comment : none
+}

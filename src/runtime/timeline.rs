@@ -143,6 +143,8 @@ pub struct Timeline {
     default_lang: String,
     /// Chaque `comment` de la timeline, dans l'ordre chronologique
     comments: Vec<CommentAt>,
+    /// `subtitles : off` dans [config] : les `comment` ne sont pas affichés
+    subtitles: bool,
     /// Paramètres et valeurs de départ
     params: Vec<(String, f64)>,
 }
@@ -323,6 +325,7 @@ impl Timeline {
             languages: doc.config.languages.clone(),
             default_lang: doc.config.default_lang.clone(),
             comments,
+            subtitles: doc.config.subtitles,
             params: doc.params.clone(),
         }
     }
@@ -406,6 +409,12 @@ impl Timeline {
         done.extend(open);
         done.sort_by(|a, b| a.start.partial_cmp(&b.start).unwrap_or(std::cmp::Ordering::Equal));
         done
+    }
+
+    /// Faut-il afficher les `comment` en sous-titres (`subtitles : off` dans [config] : non,
+    /// ils restent lus par la voix)
+    pub fn subtitles(&self) -> bool {
+        self.subtitles
     }
 
     /// Tous les `comment`, dans l'ordre chronologique
@@ -640,6 +649,14 @@ mod tests {
         assert_eq!(tl.frame_at(2.0, Some("NL")).comment, Some("twee"));
         // langue inconnue → langue par défaut
         assert_eq!(tl.frame_at(2.0, Some("DE")).comment, Some("deux"));
+    }
+
+    #[test]
+    fn sous_titres_caches() {
+        let tl = timeline("[config]\nsubtitles : off\n[figures]\n[timeline]\n1.000 => { comment : \"lu, pas affiché\" }");
+        assert!(!tl.subtitles());
+        assert_eq!(tl.frame_at(1.5, None).comment, Some("lu, pas affiché"));
+        assert!(timeline("[figures]\n[timeline]\n1.000 => { comment : \"a\" }").subtitles());
     }
 
     #[test]

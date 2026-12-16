@@ -1,0 +1,203 @@
+# ─────────────────────────────────────────────
+#  L'intégrale : mesurer l'aire sous une courbe
+#  Mini-cours narré (voix : didact demos/integrale.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+decimal   : comma
+
+[figures]
+
+deffunction f(x) = x^2/4 + 1
+defparam N = 4
+
+# --- Titre ---
+
+deffigure titre =
+    type    : text
+    content : "L'intégrale"
+    pos     : (50%, 56%)
+    size    : 80px
+
+deffigure sous_titre =
+    type    : text
+    content : "mesurer l'aire sous une courbe"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+# --- Repère, courbe, aire ---
+
+deffigure r =
+    type   : axes
+    from   : (4%, 6%)
+    to     : (56%, 94%)
+    xrange : [-0.4, 3.6]
+    yrange : [-0.3, 3.6]
+    equal  : false
+    xlabel : "$x$"
+    color  : #6B7280
+
+deffigure courbe =
+    type   : plot
+    axes   : r
+    expr   : f(x)
+    color  : #1D4ED8
+    stroke : 4px
+    layer  : 3
+
+deffigure nom_f =
+    type    : text
+    content : "$f(x) = \frac{x^2}{4} + 1$"
+    pos     : r(0.9, 3)
+    size    : 40px
+    color   : #1D4ED8
+
+deffigure aire =
+    type   : region
+    axes   : r
+    upper  : f(x)
+    xrange : [0, 3]
+    fill   : #3B82F655
+
+deffigure inconnue =
+    type    : text
+    content : "aire = ?"
+    pos     : r(1.6, 0.8)
+    size    : 48px
+    color   : #1E3A8A
+    layer   : 4
+
+# --- Rectangles : sous la courbe (gauche), au-dessus (droite) ---
+
+deffigure dessous =
+    type   : riemann
+    axes   : r
+    expr   : f(x)
+    xrange : [0, 3]
+    n      : N
+    method : left
+    stroke : 1px
+    color  : #16A34A
+    fill   : #22C55E88
+    layer  : 2
+
+deffigure dessus =
+    type   : riemann
+    axes   : r
+    expr   : f(x)
+    xrange : [0, 3]
+    n      : N
+    method : right
+    stroke : 1px
+    color  : #EA580C
+    fill   : #FB923C40
+    layer  : 1
+
+# --- Panneau de droite ---
+
+deffigure nb =
+    type    : text
+    content : "$#{round(N):0}$ rectangles"
+    pos     : (78%, 80%)
+    size    : 44px
+
+deffigure trop_petit =
+    type    : text
+    content : "trop petit : $#{3/round(N)*sum(k, 0, round(N) - 1, f(3k/round(N))):3}$"
+    pos     : (78%, 64%)
+    size    : 40px
+    color   : #16A34A
+
+deffigure trop_grand =
+    type    : text
+    content : "trop grand : $#{3/round(N)*sum(k, 1, round(N), f(3k/round(N))):3}$"
+    pos     : (78%, 54%)
+    size    : 40px
+    color   : #EA580C
+
+deffigure ecart =
+    type    : text
+    content : "écart : $#{3/round(N)*(f(3) - f(0)):3}$"
+    pos     : (78%, 44%)
+    size    : 36px
+    color   : #4B5563
+
+deffigure integrale =
+    type  : equation
+    expr  : \int_0^3 f(x)\,dx = 5{,}25
+    pos   : (78%, 28%)
+    size  : 56px
+    color : #1E3A8A
+
+deffigure limite =
+    type  : equation
+    expr  : = \lim_{n \to \infty} \sum_{k=1}^{n} f(x_k)\,\Delta x
+    pos   : (78%, 14%)
+    size  : 40px
+    color : #1E3A8A
+
+deffigure cadre =
+    type          : frame
+    around        : integrale
+    padding       : 1.5%
+    corner_radius : 1%
+    color         : #1E3A8A
+    stroke        : 3px
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "L'aire d'un rectangle, c'est facile : la base fois la hauteur. Mais comment mesurer une aire dont un bord est courbe ?"
+}
+
+7.000 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [r fadein(1s), courbe draw(1.5s), nom_f fadein(1s)]
+    comment : "Voici une courbe, entre zéro et trois."
+}
+
+10.000 => {
+    start   : [aire fadein(1s), inconnue fadein(1s)]
+    comment : "On cherche l'aire de la zone bleue, sous la courbe. Aucune formule de géométrie ne la donne directement."
+}
+
+16.000 => {
+    end     : [inconnue fadeout(0.5s), aire fadeout(1s)]
+    start   : [dessous fadein(1s), nb fadein(0.8s), trop_petit fadein(0.8s)]
+    comment : "L'idée est de la remplacer par des rectangles. Avec quatre rectangles qui restent sous la courbe, on trouve une aire trop petite."
+}
+
+23.000 => {
+    start   : [dessus fadein(1s), trop_grand fadein(0.8s)]
+    comment : "Avec quatre rectangles qui dépassent, on trouve une aire trop grande. L'aire cherchée est coincée entre les deux."
+}
+
+30.000 => {
+    start   : [ecart fadein(0.8s)]
+    comment : "L'écart entre les deux, ce sont les petits morceaux orange qui dépassent."
+}
+
+34.500 => {
+    anim    : [N to(8, 3s)]
+    comment : "Prenons des rectangles deux fois plus fins. L'écart est divisé par deux."
+}
+
+40.000 => {
+    anim    : [N to(150, 7s, ease=ease_in)]
+    comment : "Et continuons. Plus les rectangles sont fins, plus les deux valeurs se rapprochent. Elles se resserrent autour d'un seul nombre : cinq virgule vingt-cinq."
+}
+
+50.000 => {
+    start   : [integrale write(1.5s), cadre grow(0.8s), limite fadein(1.5s)]
+    comment : "Ce nombre limite, c'est l'intégrale de f entre zéro et trois. Le grand S allongé est un S de somme : une somme d'une infinité de rectangles infiniment fins."
+}
+
+60.000 => {
+    comment : none
+}

@@ -1,0 +1,256 @@
+# ─────────────────────────────────────────────
+#  La dérivée : de la sécante à la tangente
+#  Mini-cours narré (voix : didact demos/derivee.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+decimal   : comma
+
+[figures]
+
+deffunction f(x) = 0.5*x^2 + 0.5
+defparam a = 1
+defparam h = 2
+
+defstyle point =
+    radius : 1%
+    fill   : #1E3A8A
+    color  : white
+    layer  : 4
+
+# --- Titre ---
+
+deffigure titre =
+    type    : text
+    content : "La dérivée"
+    pos     : (50%, 56%)
+    size    : 80px
+
+deffigure sous_titre =
+    type    : text
+    content : "de la sécante à la tangente"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+# --- Le repère et la courbe ---
+
+deffigure r =
+    type   : axes
+    from   : (4%, 6%)
+    to     : (58%, 94%)
+    xrange : [-1.5, 4]
+    yrange : [-0.5, 8.5]
+    equal  : false
+    grid   : true
+    xlabel : "$x$"
+    color  : #6B7280
+
+deffigure courbe =
+    type   : plot
+    axes   : r
+    expr   : f(x)
+    color  : #2563EB
+    stroke : 4px
+    layer  : 2
+
+deffigure nom_f =
+    type    : text
+    content : "$f(x) = \frac{x^2}{2} + \frac{1}{2}$"
+    pos     : r(-0.6, 6.5)
+    size    : 40px
+    color   : #2563EB
+
+# --- Deux points et la sécante ---
+
+deffigure P =
+    type   : circle
+    center : r(a, f(a))
+    style  : point
+
+deffigure Q =
+    type   : circle
+    center : r(a + h, f(a + h))
+    style  : point
+
+deffigure nom_P =
+    type    : text
+    content : "$P$"
+    pos     : r(a - 0.25, f(a) + 0.5)
+    size    : 40px
+
+deffigure nom_Q =
+    type    : text
+    content : "$Q$"
+    pos     : r(a + h - 0.3, f(a + h) + 0.4)
+    size    : 40px
+
+deffigure secante =
+    type   : line
+    axes   : r
+    from   : r(a, f(a))
+    to     : r(a + h, f(a + h))
+    extend : true
+    color  : #EA580C
+    stroke : 3px
+    layer  : 3
+
+deffigure avance =
+    type   : line
+    from   : r(a, f(a))
+    to     : r(a + h, f(a))
+    color  : #374151
+    stroke : 3px
+    layer  : 3
+
+deffigure montee =
+    type   : line
+    from   : r(a + h, f(a))
+    to     : r(a + h, f(a + h))
+    color  : #374151
+    stroke : 3px
+    layer  : 3
+
+deffigure nom_h =
+    type    : text
+    content : "$h$"
+    pos     : r(a + h/2, f(a) - 0.45)
+    size    : 40px
+
+deffigure nom_montee =
+    type    : text
+    content : "$f(a+h) - f(a)$"
+    pos     : r(a + h + 0.15, (f(a) + f(a + h))/2)
+    anchor  : left
+    size    : 34px
+
+# --- Panneau de droite ---
+
+deffigure taux =
+    type  : equation
+    expr  : \text{pente} = \frac{f(a+h) - f(a)}{h}
+    pos   : (79%, 72%)
+    size  : 44px
+
+deffigure valeur =
+    type    : text
+    content : "$h = #{h:2}$      pente $= #{(f(a + h) - f(a))/h:2}$"
+    pos     : (79%, 56%)
+    size    : 40px
+    color   : #EA580C
+
+deffigure tangente =
+    type   : tangent
+    axes   : r
+    expr   : f(x)
+    at     : a
+    length : 4
+    color  : #DC2626
+    stroke : 4px
+    layer  : 3
+
+deffigure definition =
+    type  : equation
+    expr  : f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}
+    pos   : (79%, 40%)
+    size  : 44px
+    color : #DC2626
+
+deffigure cadre =
+    type          : frame
+    around        : definition
+    padding       : 1.5%
+    corner_radius : 1%
+    color         : #DC2626
+
+deffigure pente_a =
+    type    : text
+    content : "$a = #{a:2}$      $f'(a) = #{a:2}$"
+    pos     : (79%, 56%)
+    size    : 40px
+    color   : #DC2626
+
+deffigure derivee =
+    type   : plot
+    axes   : r
+    expr   : x
+    color  : #DC2626
+    stroke : 3px
+    opacity : 0.6
+    layer  : 1
+
+deffigure nom_derivee =
+    type    : text
+    content : "$f'(x) = x$"
+    pos     : r(3.4, 2.6)
+    size    : 40px
+    color   : #DC2626
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Quelle est la pente d'une courbe en un point précis ? Ou la vitesse d'une voiture à un instant donné ? C'est la question à laquelle répond la dérivée."
+}
+
+8.000 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [r fadein(1s), courbe draw(2s), nom_f fadein(1s)]
+    comment : "Voici une courbe. Elle monte de plus en plus vite : sa pente change d'un endroit à l'autre."
+}
+
+14.000 => {
+    start   : [P grow(0.4s), Q grow(0.4s), nom_P fadein(0.5s), nom_Q fadein(0.5s), secante draw(1s)]
+    comment : "Entre deux points, mesurer une pente est facile. On trace la droite qui les relie : la sécante."
+}
+
+19.500 => {
+    start   : [avance draw(0.6s), montee draw(0.6s), nom_h fadein(0.6s), nom_montee fadein(0.6s), taux write(1.2s)]
+    comment : "Sa pente, c'est la montée divisée par l'avancée."
+}
+
+23.500 => {
+    start   : [valeur fadein(0.8s)]
+    comment : "Avec un écart h égal à deux, la pente vaut deux. Question : si on rapproche Q de P, cette pente va-t-elle grandir, diminuer, ou se fixer sur une valeur ?"
+}
+
+30.500 => {
+    end     : [nom_h fadeout(0.4s), nom_montee fadeout(0.4s), avance fadeout(0.4s), montee fadeout(0.4s)]
+    anim    : [h to(0.01, 6s)]
+    comment : "Rapprochons maintenant le point Q du point P. La sécante pivote, et sa pente se stabilise : elle s'approche de un."
+}
+
+33.000 => {
+    end     : [nom_Q fadeout(0.4s)]
+}
+
+38.000 => {
+    end     : [secante fadeout(0.8s), Q fadeout(0.5s)]
+    start   : [tangente draw(1s)]
+    comment : "À la limite, la sécante devient la tangente : la droite qui frôle la courbe en P. Sa pente s'appelle la dérivée de f en a."
+}
+
+45.000 => {
+    start   : [definition write(1.5s), cadre grow(0.8s)]
+    comment : "C'est exactement la définition : la limite de ce taux quand h tend vers zéro."
+}
+
+50.000 => {
+    end     : [valeur fadeout(0.5s)]
+    start   : [pente_a fadein(0.8s)]
+    anim    : [a [to(3, 3s), to(-1, 4s), to(2, 2.5s)]]
+    comment : "Et ce calcul marche en chaque point. Quand P se déplace, la tangente le suit, et sa pente change."
+}
+
+60.000 => {
+    start   : [derivee draw(1.5s), nom_derivee fadein(1s)]
+    comment : "La dérivée est donc une nouvelle fonction, qui donne la pente partout. Ici, elle vaut simplement x."
+}
+
+67.000 => {
+    comment : none
+}

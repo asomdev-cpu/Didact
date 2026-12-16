@@ -422,8 +422,15 @@ impl Parser {
                             other => return Err(format!("ligne {} : decimal : '{}' invalide (comma ou point)", self.last_line, other)),
                         }
                     }
+                    "subtitles" => {
+                        config.subtitles = match self.expect_ident()?.as_str() {
+                            "on" => true,
+                            "off" => false,
+                            other => return Err(format!("ligne {} : subtitles : '{}' invalide (on ou off)", self.last_line, other)),
+                        }
+                    }
                     _ => {
-                        const KNOWN: &[&str] = &["window", "background", "languages", "default_lang", "decimal"];
+                        const KNOWN: &[&str] = &["window", "background", "languages", "default_lang", "decimal", "subtitles"];
                         let hint = crate::validator::suggest(&key, KNOWN).map(|k| format!(" ; vouliez-vous dire `{}` ?", k)).unwrap_or_default();
                         return Err(format!(
                             "ligne {} : [config] : propriété `{}` inconnue{} (propriétés : {})",

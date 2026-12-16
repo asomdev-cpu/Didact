@@ -1,0 +1,214 @@
+# ─────────────────────────────────────────────
+#  Les matrices : des déformations du plan
+#  Mini-cours narré (voix : didact demos/matrices.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+decimal   : comma
+
+[figures]
+
+defparam a = 1
+defparam b = 0
+defparam c = 0
+defparam d = 1
+
+defstyle deforme =
+    matrix : (a, b, c, d)
+
+deffigure titre =
+    type    : text
+    content : "Les matrices"
+    pos     : (50%, 56%)
+    size    : 80px
+
+deffigure sous_titre =
+    type    : text
+    content : "des déformations du plan"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+deffigure r =
+    type   : axes
+    from   : (3%, 4%)
+    to     : (60%, 96%)
+    xrange : [-4.2, 4.2]
+    yrange : [-3.5, 3.5]
+    ticks  : false
+    color  : #D1D5DB
+
+deffigure fond =
+    type   : grid
+    axes   : r
+    step   : (1, 1)
+    color  : #E5E7EB
+    stroke : 1px
+
+deffigure grille =
+    type   : grid
+    axes   : r
+    step   : (1, 1)
+    xrange : [-12, 12]
+    yrange : [-12, 12]
+    color  : #60A5FA
+    stroke : 2px
+    style  : deforme
+    layer  : 1
+
+deffigure lettre =
+    type   : polygon
+    points : [r(0.5, 0.5), r(1, 0.5), r(1, 1.5), r(1.8, 1.5), r(1.8, 2), r(1, 2), r(1, 2.5), r(2.2, 2.5), r(2.2, 3), r(0.5, 3)]
+    axes   : r
+    fill   : #FBBF24CC
+    color  : #B45309
+    stroke : 2px
+    style  : deforme
+    layer  : 2
+
+deffigure fi =
+    type   : arrow
+    axes   : r
+    from   : r(0, 0)
+    to     : r(a, c)
+    color  : #16A34A
+    stroke : 6px
+    head   : 22
+    layer  : 3
+
+deffigure fj =
+    type   : arrow
+    axes   : r
+    from   : r(0, 0)
+    to     : r(b, d)
+    color  : #DC2626
+    stroke : 6px
+    head   : 22
+    layer  : 3
+
+deffigure mat =
+    type     : array
+    values   : [["#{a}", "#{b}"], ["#{c}", "#{d}"]]
+    pos      : (80%, 66%)
+    cell     : 12%
+    brackets : true
+    grid     : false
+    font     : 64px
+
+deffigure nom_mat =
+    type    : text
+    content : "matrice"
+    pos     : above(mat, 2%)
+    size    : 40px
+    color   : #4B5563
+
+deffigure col1 =
+    type    : text
+    content : "où va la flèche verte"
+    pos     : (80%, 40%)
+    size    : 36px
+    color   : #16A34A
+
+deffigure col2 =
+    type    : text
+    content : "où va la flèche rouge"
+    pos     : (80%, 33%)
+    size    : 36px
+    color   : #DC2626
+
+deffigure nom_t =
+    type    : text
+    content : "cisaillement"
+    pos     : (80%, 18%)
+    size    : 44px
+    color   : #1E3A8A
+
+deffigure nom_rot =
+    type    : text
+    content : "rotation d'un quart de tour"
+    pos     : (80%, 18%)
+    size    : 44px
+    color   : #1E3A8A
+
+deffigure nom_etire =
+    type    : text
+    content : "étirement"
+    pos     : (80%, 18%)
+    size    : 44px
+    color   : #1E3A8A
+
+deffigure nom_plat =
+    type    : text
+    content : "tout s'aplatit : pas d'inverse"
+    pos     : (80%, 18%)
+    size    : 44px
+    color   : #DC2626
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Une matrice, c'est un tableau de nombres. Mais derrière ce tableau se cache une idée très visuelle : une façon de déformer le plan."
+}
+
+7.500 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [fond fadein(1s), r fadein(1s), grille fadein(1s), lettre fadein(1s), fi grow(0.8s), fj grow(0.8s)]
+    comment : "Voici le plan, avec sa grille, une lettre F pour se repérer, et deux flèches de longueur un : une verte vers la droite, une rouge vers le haut."
+}
+
+16.000 => {
+    comment : "Les transformations qui nous intéressent gardent les lignes de la grille droites, parallèles et régulièrement espacées. Elles sont donc entièrement décidées par l'endroit où atterrissent ces deux flèches."
+}
+
+26.500 => {
+    start   : [mat fadein(1s), nom_mat fadein(1s)]
+    anim    : [mat [color(to=#16A34A, 0.6s, part="text col 1"), color(to=#16A34A, 0.01s, part="text col 1")], mat color(to=#DC2626, 0.6s, part="text col 2")]
+    comment : "La matrice note justement ces deux arrivées."
+}
+
+30.000 => {
+    start   : [col1 fadein(0.8s), col2 fadein(0.8s)]
+    comment : "Sa première colonne donne la flèche verte. Sa deuxième colonne, la flèche rouge."
+}
+
+35.500 => {
+    start   : [nom_t fadein(0.8s)]
+    anim    : [b to(1, 2s, ease=smooth)]
+    comment : "Changeons la deuxième colonne en un, un. La flèche rouge penche vers la droite, et tout le plan se cisaille avec elle."
+}
+
+43.500 => {
+    end     : [nom_t fadeout(0.5s)]
+    start   : [nom_rot fadein(0.8s)]
+    anim    : [a to(0, 2.5s, ease=smooth), b to(-1, 2.5s, ease=smooth), c to(1, 2.5s, ease=smooth), d to(0, 2.5s, ease=smooth)]
+    comment : "Avec zéro, un, dans la première colonne, et moins un, zéro, dans la deuxième, les deux flèches tournent d'un quart de tour. Le plan entier tourne : c'est une rotation."
+}
+
+53.000 => {
+    end     : [nom_rot fadeout(0.5s)]
+    start   : [nom_etire fadein(0.8s)]
+    anim    : [a to(2, 2.5s, ease=smooth), b to(0, 2.5s, ease=smooth), c to(0, 2.5s, ease=smooth), d to(0.5, 2.5s, ease=smooth)]
+    comment : "Ici, on étire deux fois en largeur et on écrase de moitié en hauteur."
+}
+
+59.000 => {
+    end     : [nom_etire fadeout(0.5s)]
+    start   : [nom_plat fadein(0.8s)]
+    anim    : [a to(1, 2.5s, ease=smooth), b to(2, 2.5s, ease=smooth), c to(0.5, 2.5s, ease=smooth), d to(1, 2.5s, ease=smooth)]
+    comment : "Et si les deux flèches tombent sur la même droite ? Tout le plan s'écrase sur une ligne. Impossible de revenir en arrière : cette matrice n'a pas d'inverse."
+}
+
+69.000 => {
+    end     : [nom_plat fadeout(0.5s)]
+    anim    : [a to(1, 2s, ease=smooth), b to(0, 2s, ease=smooth), c to(0, 2s, ease=smooth), d to(1, 2s, ease=smooth)]
+    comment : "Retenez l'image : une matrice, ce sont les nouvelles places des deux flèches. Tout le reste suit."
+}
+
+76.000 => {
+    comment : none
+}

@@ -1,0 +1,330 @@
+# ─────────────────────────────────────────────
+#  Le plus court chemin : l'algorithme de Dijkstra
+#  Mini-cours narré (voix : didact demos/dijkstra.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : algorithme  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+
+[figures]
+
+deffigure titre =
+    type    : text
+    content : "Le plus court chemin"
+    pos     : (50%, 56%)
+    size    : 80px
+
+deffigure sous_titre =
+    type    : text
+    content : "l'algorithme de Dijkstra"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+deffigure g =
+    type        : graph
+    nodes       : [A, B, C, D, E, F]
+    edges       : [A-B, A-C, B-C, B-D, C-E, D-E, D-F, E-F]
+    weights     : [4, 2, 1, 5, 10, 2, 6, 3]
+    positions   : [(0, 1), (1, 2), (1, 0), (2, 2), (2, 0), (3, 1)]
+    pos         : (33%, 47%)
+    size        : 82%
+    radius      : 4%
+    fill        : white
+    color       : #6B7280
+    stroke      : 3px
+    font        : 40px
+
+deffigure regle =
+    type    : text
+    content : |
+        À chaque étape :
+        1. prendre la ville non visitée
+            la plus proche du départ ;
+        2. voir si elle offre un raccourci
+            vers ses voisines.
+    pos     : (66%, 78%)
+    anchor  : topleft
+    align   : left
+    size    : 38px
+    color   : #1E3A8A
+
+deffigure resultat =
+    type    : text
+    content : "A → F : 13"
+    pos     : (80%, 30%)
+    size    : 56px
+    color   : #16A34A
+
+deffigure dA_1 =
+    type    : text
+    content : "0"
+    pos     : above(g, 1.5%, part="A")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dB_1 =
+    type    : text
+    content : "$\infty$"
+    pos     : above(g, 1.5%, part="B")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dC_1 =
+    type    : text
+    content : "$\infty$"
+    pos     : below(g, 1.5%, part="C")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dD_1 =
+    type    : text
+    content : "$\infty$"
+    pos     : above(g, 1.5%, part="D")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dE_1 =
+    type    : text
+    content : "$\infty$"
+    pos     : below(g, 1.5%, part="E")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dF_1 =
+    type    : text
+    content : "$\infty$"
+    pos     : above(g, 1.5%, part="F")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dB_2 =
+    type    : text
+    content : "4"
+    pos     : above(g, 1.5%, part="B")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dC_2 =
+    type    : text
+    content : "2"
+    pos     : below(g, 1.5%, part="C")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dB_3 =
+    type    : text
+    content : "3"
+    pos     : above(g, 1.5%, part="B")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dE_2 =
+    type    : text
+    content : "12"
+    pos     : below(g, 1.5%, part="E")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dD_2 =
+    type    : text
+    content : "8"
+    pos     : above(g, 1.5%, part="D")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dE_3 =
+    type    : text
+    content : "10"
+    pos     : below(g, 1.5%, part="E")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dF_2 =
+    type    : text
+    content : "14"
+    pos     : above(g, 1.5%, part="F")
+    size    : 40px
+    color   : #DC2626
+
+deffigure dF_3 =
+    type    : text
+    content : "13"
+    pos     : above(g, 1.5%, part="F")
+    size    : 40px
+    color   : #DC2626
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Comment un GPS trouve-t-il le chemin le plus court ? Grâce à une idée simple, imaginée par Edsger Dijkstra en 1956."
+}
+
+7.000 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [g fadein(1s)]
+    comment : "Voici six villes, reliées par des routes. Le nombre sur chaque route, c'est sa longueur. On veut aller de A à F."
+}
+
+14.500 => {
+    start   : [dA_1 fadein(0.6s), dB_1 fadein(0.6s), dC_1 fadein(0.6s), dD_1 fadein(0.6s), dE_1 fadein(0.6s), dF_1 fadein(0.6s)]
+    comment : "Au départ, on ne connaît que la distance de A à lui-même : zéro. Les autres sont inconnues : on les note infini."
+}
+
+21.500 => {
+    start   : [regle fadein(1s)]
+    comment : "Puis on répète deux gestes. Prendre la ville non visitée la plus proche du départ. Et regarder si, en passant par elle, on raccourcit le chemin vers ses voisines."
+}
+
+31.500 => {
+    anim    : [g color(to=#FDE68A, 0.5s, part="A")]
+    comment : "On commence par A. Par A, on atteint B en quatre, et C en deux."
+}
+
+34.500 => {
+    end     : [dB_1 fadeout(0.4s)]
+    start   : [dB_2 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="A-B")]
+}
+
+35.700 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="A-B")]
+}
+
+36.100 => {
+    end     : [dC_1 fadeout(0.4s)]
+    start   : [dC_2 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="A-C")]
+}
+
+37.300 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="A-C")]
+}
+
+37.700 => {
+    anim    : [g color(to=#86EFAC, 0.5s, part="A")]
+}
+
+38.900 => {
+    anim    : [g color(to=#FDE68A, 0.5s, part="C")]
+    comment : "La plus proche, maintenant, c'est C, à deux."
+}
+
+43.400 => {
+    end     : [dB_2 fadeout(0.4s)]
+    start   : [dB_3 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="B-C")]
+    comment : "Et voici le premier raccourci : passer par C pour aller à B coûte deux plus un, soit trois, mieux que quatre. On met à jour B. E est à douze."
+}
+
+45.500 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="B-C")]
+}
+
+45.900 => {
+    end     : [dE_1 fadeout(0.4s)]
+    start   : [dE_2 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="C-E")]
+}
+
+48.000 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="C-E")]
+}
+
+48.400 => {
+    anim    : [g color(to=#86EFAC, 0.5s, part="C")]
+}
+
+49.600 => {
+    anim    : [g color(to=#FDE68A, 0.5s, part="B")]
+    comment : "Ensuite vient B, à trois. Par B, D est à huit."
+}
+
+52.600 => {
+    end     : [dD_1 fadeout(0.4s)]
+    start   : [dD_2 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="B-D")]
+}
+
+53.800 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="B-D")]
+}
+
+54.200 => {
+    anim    : [g color(to=#86EFAC, 0.5s, part="B")]
+}
+
+55.400 => {
+    anim    : [g color(to=#FDE68A, 0.5s, part="D")]
+    comment : "Puis D, à huit. Il fait passer E de douze à dix, et F est à quatorze."
+}
+
+58.400 => {
+    end     : [dE_2 fadeout(0.4s)]
+    start   : [dE_3 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="D-E")]
+}
+
+59.600 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="D-E")]
+}
+
+60.000 => {
+    end     : [dF_1 fadeout(0.4s)]
+    start   : [dF_2 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="D-F")]
+}
+
+61.200 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="D-F")]
+}
+
+61.600 => {
+    anim    : [g color(to=#86EFAC, 0.5s, part="D")]
+}
+
+62.800 => {
+    anim    : [g color(to=#FDE68A, 0.5s, part="E")]
+    comment : "Puis E, à dix. Encore un raccourci : F passe de quatorze à treize."
+}
+
+65.800 => {
+    end     : [dF_2 fadeout(0.4s)]
+    start   : [dF_3 fadein(0.6s)]
+    anim    : [g color(to=#DC2626, 0.4s, part="E-F")]
+}
+
+67.000 => {
+    anim    : [g color(to=#6B7280, 0.3s, part="E-F")]
+}
+
+67.400 => {
+    anim    : [g color(to=#86EFAC, 0.5s, part="E")]
+}
+
+68.600 => {
+    anim    : [g color(to=#FDE68A, 0.5s, part="F")]
+    comment : "Il ne reste que F. Sa distance est définitive : treize."
+}
+
+71.600 => {
+    anim    : [g color(to=#86EFAC, 0.5s, part="F")]
+}
+
+72.800 => {
+    start   : [resultat fadein(0.8s)]
+    anim    : [g color(to=#16A34A, 0.6s, part="A-C"), g color(to=#16A34A, 0.6s, part="B-C"), g color(to=#16A34A, 0.6s, part="B-D"), g color(to=#16A34A, 0.6s, part="D-E"), g color(to=#16A34A, 0.6s, part="E-F")]
+    comment : "Le chemin le plus court se lit à l'envers, en suivant les raccourcis : A, C, B, D, E, F. Il mesure treize, alors que la route directe par D en ferait quatorze."
+}
+
+82.800 => {
+    comment : "L'astuce, c'est de visiter les villes dans l'ordre de leur distance : quand on en choisit une, plus aucun détour ne peut la rapprocher. C'est cette idée qui fait tourner les GPS, à l'échelle de millions de carrefours."
+}
+
+93.800 => {
+    comment : none
+}

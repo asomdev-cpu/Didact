@@ -1,0 +1,183 @@
+# ─────────────────────────────────────────────
+#  La descente de gradient : comment une machine apprend
+#  Mini-cours narré (voix : didact demos/descente_gradient.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window     : [16:9]
+background : #1B1D24
+subtitles  : off
+
+[figures]
+
+defparam az = -120
+
+defstyle clair =
+    color : #E5E7EB
+
+deffigure titre =
+    type    : text
+    content : "La descente de gradient"
+    pos     : (50%, 56%)
+    size    : 80px
+    style   : clair
+
+deffigure sous_titre =
+    type    : text
+    content : "comment une machine apprend"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #9CA3AF
+
+deffigure espace =
+    type   : scene3d
+    xrange : [-3, 3]
+    yrange : [-1.8, 1.8]
+    zrange : [0, 6.8]
+    equal  : false
+    box    : (1.6, 1, 0.7)
+    camera : (38, az)
+    color  : #6B7280
+
+deffigure f =
+    type     : surface
+    scene    : espace
+    expr     : 0.3*x^2 + 1.2*y^2
+    colormap : viridis
+    opacity  : 0.85
+    grid     : (24, 24)
+    color    : #FFFFFF30
+    stroke   : 1px
+
+deffigure depart =
+    type   : sphere
+    scene  : espace
+    center : f(-2.6, 1.4)
+    radius : 0.12
+    fill   : #F97316
+    glow   : 10px
+
+deffigure pente =
+    type  : arrow
+    scene : espace
+    from  : f(-2.6, 1.4)
+    to    : f(-2.1, 0.5)
+    color : #F97316
+    fill  : #F97316
+
+defstyle trace =
+    on      : f
+    start   : (-2.6, 1.4)
+    drape   : true
+    markers : 5px
+    tube    : 5px
+
+deffigure petits_pas =
+    type   : iterate
+    style  : trace
+    method : gd
+    rate   : 0.12
+    steps  : 30
+    color  : #FDE047
+    fill   : #FDE047
+
+deffigure grands_pas =
+    type   : iterate
+    style  : trace
+    method : gd
+    rate   : 0.75
+    steps  : 14
+    color  : #F472B6
+    fill   : #F472B6
+
+deffigure nom_x =
+    type    : text
+    content : "réglage $x$"
+    pos     : espace(0, -2.2, 0)
+    size    : 32px
+    color   : #9CA3AF
+
+deffigure nom_y =
+    type    : text
+    content : "réglage $y$"
+    pos     : espace(3.4, 0, 0)
+    size    : 32px
+    color   : #9CA3AF
+
+deffigure l_petit =
+    type    : text
+    content : "petits pas : on arrive au fond"
+    pos     : (5%, 90%)
+    anchor  : left
+    size    : 36px
+    color   : #FDE047
+
+deffigure l_grand =
+    type    : text
+    content : "pas trop grands : on rebondit"
+    pos     : (5%, 83%)
+    anchor  : left
+    size    : 36px
+    color   : #F472B6
+
+deffigure regle =
+    type  : equation
+    expr  : (x, y) \leftarrow (x, y) - \eta \, \nabla f(x, y)
+    pos   : (50%, 10%)
+    size  : 48px
+    color : #E5E7EB
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Quand une intelligence artificielle apprend, que se passe-t-il vraiment ? Le plus souvent, elle descend une montagne."
+}
+
+6.500 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [espace fadein(1s), f draw(2.5s), nom_x fadein(1s), nom_y fadein(1s)]
+    comment : "Un modèle a des réglages. Ici, il n'en a que deux, x et y. Pour chaque réglage, on mesure son erreur : c'est la hauteur de ce paysage."
+}
+
+15.000 => {
+    anim    : [az to(-60, 6s)]
+    comment : "Apprendre, c'est trouver le réglage qui fait le moins d'erreurs : le point le plus bas de la vallée."
+}
+
+21.500 => {
+    start   : [depart grow(0.5s)]
+    comment : "On part d'un réglage au hasard. Mais on ne voit pas la carte entière : on est comme un randonneur dans le brouillard."
+}
+
+28.500 => {
+    start   : [pente grow(0.8s)]
+    comment : "On ne sent que la pente sous ses pieds. Cette pente a un nom : le gradient."
+}
+
+33.500 => {
+    end     : [pente fadeout(0.5s)]
+    start   : [petits_pas draw(6s), l_petit fadein(1s)]
+    comment : "Alors on fait un petit pas dans le sens où ça descend le plus. Puis on mesure à nouveau la pente, et on recommence. Pas après pas, on arrive au fond."
+}
+
+43.000 => {
+    start   : [regle write(1.5s)]
+    comment : "En une ligne : on retire au réglage la pente, multipliée par la taille du pas, notée êta."
+}
+
+49.000 => {
+    start   : [grands_pas draw(5s), l_grand fadein(1s)]
+    anim    : [az to(-150, 8s)]
+    comment : "Toute la difficulté est de bien choisir ce pas. Trop grand, on saute d'un bord à l'autre de la vallée, et on avance mal."
+}
+
+58.000 => {
+    comment : "Avec des millions de réglages au lieu de deux, c'est exactement ainsi qu'apprennent les réseaux de neurones."
+}
+
+64.000 => {
+    comment : none
+}

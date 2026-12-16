@@ -1,0 +1,169 @@
+# ─────────────────────────────────────────────
+#  L'ensemble de Mandelbrot : une règle simple, une infinité de détails
+#  Mini-cours narré (voix : didact demos/mandelbrot.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window     : [16:9]
+background : #0B0B12
+subtitles  : off
+
+[figures]
+
+defparam cx = -0.5
+defparam cy = 0.5
+defparam Z = 1
+defparam ox = -0.6
+defparam oy = 0
+
+deffigure titre =
+    type    : text
+    content : "L'ensemble de Mandelbrot"
+    pos     : (50%, 56%)
+    size    : 80px
+    color   : #F3F4F6
+
+deffigure sous_titre =
+    type    : text
+    content : "une règle simple, une infinité de détails"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #9CA3AF
+
+deffigure r =
+    type   : axes
+    from   : (0%, 0%)
+    to     : (100%, 100%)
+    xrange : [-3.267, 2.067]
+    yrange : [-1.5, 1.5]
+    center : (ox, oy)
+    zoom   : Z
+    ticks  : false
+    color  : #4B5563
+
+deffigure fractale =
+    type       : pixels
+    axes       : r
+    escape     : z^2 + c
+    iterations : 400
+    colormap   : magma
+    resolution : 0.5
+
+deffigure orbite =
+    type    : iterate
+    axes    : r
+    vars    : (x, y)
+    init    : (0, 0)
+    update  : (x^2 - y^2 + cx, 2*x*y + cy)
+    steps   : 16
+    allow   : outside
+    markers : 6px
+    color   : #FDE047
+    fill    : #FDE047
+    stroke  : 2px
+    layer   : 3
+
+deffigure point_c =
+    type   : circle
+    center : r(cx, cy)
+    radius : 1.1%
+    fill   : #38BDF8
+    color  : white
+    layer  : 4
+
+deffigure nom_c =
+    type    : text
+    content : "$c$"
+    pos     : r(cx + 0.12, cy + 0.12)
+    size    : 44px
+    color   : #38BDF8
+    layer   : 4
+
+deffigure regle =
+    type  : equation
+    expr  : z \;\longrightarrow\; z^2 + c
+    pos   : (80%, 85%)
+    size  : 56px
+    color : #F3F4F6
+
+deffigure depart =
+    type    : text
+    content : "départ : $z = 0$"
+    pos     : below(regle, 3%)
+    size    : 36px
+    color   : #9CA3AF
+
+deffigure reste =
+    type    : text
+    content : "reste près de 0 : $c$ est dans l'ensemble"
+    pos     : (75%, 14%)
+    size    : 36px
+    color   : #FDE047
+
+deffigure fuit =
+    type    : text
+    content : "s'envole : $c$ est dehors"
+    pos     : (75%, 14%)
+    size    : 36px
+    color   : #FB923C
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Cette image est l'une des plus célèbres des mathématiques. Et pourtant, elle naît d'une règle qui tient en une ligne."
+}
+
+6.500 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [r fadein(1s), point_c grow(0.5s), nom_c fadein(0.5s)]
+    comment : "Prenons un point c du plan. Ici, les points du plan sont des nombres complexes : on sait les additionner et les mettre au carré."
+}
+
+14.500 => {
+    start   : [regle write(1.2s), depart fadein(1s)]
+    comment : "On part de zéro, et on répète la même opération : mettre au carré, puis ajouter c. Encore, et encore."
+}
+
+21.000 => {
+    start   : [orbite draw(4s), reste fadein(1s)]
+    comment : "Pour ce point c, les nombres obtenus tournent en rond, sans jamais s'éloigner. On dit que c appartient à l'ensemble de Mandelbrot."
+}
+
+29.500 => {
+    comment : "Déplaçons un peu c vers la droite. À votre avis : les nombres vont-ils encore rester sages ?"
+}
+
+33.500 => {
+    end     : [reste fadeout(0.5s)]
+    start   : [fuit fadein(0.8s)]
+    anim    : [cx to(0.4, 2s), cy to(0.3, 2s)]
+    comment : "Cette fois, après quelques tours, les nombres s'envolent vers l'infini : c est dehors."
+}
+
+41.000 => {
+    end     : [fuit fadeout(0.5s), orbite fadeout(0.8s), point_c fadeout(0.5s), nom_c fadeout(0.5s)]
+    start   : [fractale fadein(2.5s)]
+    comment : "Faisons ce test pour chaque point de l'écran. En noir, les points qui restent. Les autres sont colorés selon la vitesse à laquelle ils s'enfuient."
+}
+
+49.500 => {
+    end     : [regle fadeout(0.6s), depart fadeout(0.6s), r fadeout(0.6s)]
+    anim    : [ox to(-0.7453, 2s), oy to(0.1127, 2s)]
+    comment : "Et maintenant, zoomons sur le bord."
+}
+
+52.500 => {
+    anim    : [Z to(300, 16s, ease=ease_in)]
+    comment : "Plus on s'approche, plus il apparaît de détails : des spirales, des filaments, et même de petites copies de l'ensemble entier. Sans fin, à toutes les échelles."
+}
+
+61.000 => {
+    comment : "Une règle d'une ligne, et une complexité infinie. C'est ce qu'on appelle une fractale."
+}
+
+70.000 => {
+    comment : none
+}

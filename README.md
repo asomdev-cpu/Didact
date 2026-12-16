@@ -121,7 +121,8 @@ didact/
 ├── README.md            ← ce fichier
 ├── LICENSE              ← licence MIT
 ├── Readme/              ← REFERENCE, SPEC, ARCHITECTURE, DECISIONS, WEB
-├── demo_*.dct           ← démos (une par thème) ; demo_audio/ : démo avec sons
+├── demos/              ← mini-cours narrés (voix off : didact demos/x.dct --voice, voir demos/didact-voix.txt)
+├── demo_*.dct           ← essais des fonctions du langage (une par thème) ; demo_audio/ : sons
 ├── exemple.dct          ← exemple complet
 ├── didact-voix.txt      ← configuration de la voix de synthèse (--voice)
 ├── assets/              ← polices et paquets Typst embarqués

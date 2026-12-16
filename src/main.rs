@@ -297,7 +297,7 @@ fn export_png(resolved: &resolver::ResolvedDocument, timeline: &runtime::Timelin
         eprintln!("Attention : '{}' non dessinée : {}", name, reason);
     }
     // Le sous-titre de cet instant, comme dans la vidéo (sauf --no-subtitles)
-    if let (true, Some(c)) = (subtitles, frame.comment) {
+    if let (true, true, Some(c)) = (subtitles, timeline.subtitles(), frame.comment) {
         if let Err(e) = didact_lib::output::video::draw_subtitle(&mut backend, c) {
             eprintln!("Attention : sous-titre non dessiné : {}", e);
         }

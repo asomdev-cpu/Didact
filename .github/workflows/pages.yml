@@ -33,6 +33,27 @@ jobs:
           curl -sSL "https://github.com/rustwasm/wasm-bindgen/releases/download/$VERSION/wasm-bindgen-$VERSION-x86_64-unknown-linux-musl.tar.gz" | tar xz
           echo "$PWD/wasm-bindgen-$VERSION-x86_64-unknown-linux-musl" >> "$GITHUB_PATH"
 
+      # Voix off des démos (demos/*.dct) : Pocket TTS de Kyutai, comme Didact Studio.
+      # Les fichiers de voix ne sont pas versionnés : ils sont refaits à chaque publication.
+      - name: Didact natif (pour --voice)
+        run: |
+          sudo apt-get update && sudo apt-get install -y libasound2-dev
+          cargo build --release --locked
+
+      - name: Pocket TTS
+        run: |
+          curl -sSL https://github.com/kyutai-labs/pocket-tts/releases/download/v4.0.1/pocket-tts-3.3.0-x86_64-unknown-linux-gnu.tar.gz | tar xz
+          echo "$PWD/pocket-tts-3.3.0-x86_64-unknown-linux-gnu" >> "$GITHUB_PATH"
+
+      - name: Modèles de voix (cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: pocket-tts-modeles-v4.0.1-fr-en
+
+      - name: Générer les voix des démos
+        run: for f in demos/*.dct; do ./target/release/didact "$f" --voice; done
+
       - name: Compiler le moteur et assembler le site
         run: sh web/site.sh
 

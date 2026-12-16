@@ -43,6 +43,10 @@ fn list(src: &str) -> Vec<String> {
         // "a,b" : une seule étiquette (guillemets retirés)
         if c == '"' {
             quoted = !quoted;
+            // Dans une sous-liste, les guillemets restent : elle sera découpée à son tour
+            if depth > 0 {
+                cur.push(c);
+            }
             continue;
         }
         if quoted {
@@ -521,6 +525,8 @@ fn array(f: &ResolvedFigure, scene: &Scene, refs: &Refs) -> Result<Built, String
     let mut shapes = Vec::new();
     let mut parts = Vec::new();
     let mut texts: Vec<(String, Vec<usize>)> = Vec::new();
+    // Textes dessinés après tous les fonds : un contenu qui glisse (swap) passe au-dessus des cases
+    let mut text_shapes: Vec<(String, Vec<Shape>)> = Vec::new();
     for (i, row) in rows.iter().enumerate() {
         for (j, v) in row.iter().enumerate() {
             let (x, y) = (x0 + j as f32 * cell, y0 + i as f32 * cell);
@@ -535,11 +541,14 @@ fn array(f: &ResolvedFigure, scene: &Scene, refs: &Refs) -> Result<Built, String
             if !v.is_empty() {
                 let ts = super::text::text_shapes(v, x + cell / 2.0, y + cell / 2.0, font, super::text::Align::Center, txt)?;
                 // Le texte de la case n'est pas recoloré avec le fond : morceau `text (i,j)` à part
-                texts.push((format!("({},{})", i + 1, j + 1), (shapes.len()..shapes.len() + ts.len()).collect()));
-                shapes.extend(ts);
+                text_shapes.push((format!("({},{})", i + 1, j + 1), ts));
             }
             parts.push((format!("({},{})", i + 1, j + 1), ids));
         }
+    }
+    for (key, ts) in text_shapes {
+        texts.push((key, (shapes.len()..shapes.len() + ts.len()).collect()));
+        shapes.extend(ts);
     }
     for (cells, prefix) in [(parts.clone(), ""), (texts, "text ")] {
         for (k, v) in &cells {
@@ -627,6 +636,12 @@ pub fn part_names(f: &ResolvedFigure) -> Result<Vec<String>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn virgule_entre_guillemets_dans_une_sous_liste() {
+        let rows: Vec<Vec<String>> = list("[[\"0,5\", 1], [2, \"a,b\"]]").iter().map(|r| list(r)).collect();
+        assert_eq!(rows, vec![vec!["0,5".to_string(), "1".to_string()], vec!["2".to_string(), "a,b".to_string()]]);
+    }
 
     fn fig(ftype: &str, props: &[(&str, &str)]) -> ResolvedFigure {
         let mut f = ResolvedFigure {

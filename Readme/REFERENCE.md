@@ -7,6 +7,7 @@ Tout le langage sur une page. Détails : [SPEC.md](SPEC.md).
 window : [16:9]                 # ou [1920, 1080], auto
 background : white              # couleur de fond ; default_lang : FR ; decimal : comma (2,5)
 languages : [FR, EN]            # ordre des traductions de comment
+subtitles : off                 # comment lus par la voix, pas affichés
 
 [figures]
 defparam k = 1                  # nombre animable : k to(3, 2s)

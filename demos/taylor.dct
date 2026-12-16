@@ -1,0 +1,240 @@
+# ─────────────────────────────────────────────
+#  Approcher sin(x) par des polynômes : les séries de Taylor
+#  Mini-cours narré en français et en anglais, avec sous-titres
+#  didact demos/taylor.dct --voice      → voix FR et EN
+#  didact demos/taylor.dct --lang EN    → en anglais
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window       : [16:9]
+background   : white
+languages    : [FR, EN]
+default_lang : FR
+
+[figures]
+
+# --- Styles ---
+
+defstyle courbe =
+    stroke : 4px
+
+defstyle formule =
+    size : 40px
+
+# --- Titre ---
+
+deffigure titre =
+    type    : text
+    content : "Approcher $\sin(x)$ par des polynômes"
+    pos     : (50%, 55%)
+    size    : 72px
+
+deffigure sous_titre =
+    type    : text
+    content : "Les séries de Taylor"
+    pos     : (50%, 42%)
+    size    : 44px
+    color   : #6B7280
+
+# --- Repère ---
+
+deffigure repere =
+    type   : axes
+    from   : (2%, 9%)
+    to     : (66%, 93%)
+    xrange : [-6.5, 6.5]
+    yrange : [-3, 3]
+    grid   : true
+    ticks  : true
+    xlabel : "$x$"
+    color  : #374151
+
+# --- La fonction à approcher ---
+
+deffigure sinus =
+    type  : plot
+    expr  : sin(x)
+    axes  : repere
+    color : #2563EB
+    style : courbe
+    layer : 1
+
+deffigure nom_sinus =
+    type    : text
+    content : "$\sin(x)$"
+    pos     : repere(4.4, 1.4)
+    size    : 36px
+    color   : #2563EB
+
+# --- Les polynômes de Taylor (en 0) ---
+
+deffigure t1 =
+    type  : plot
+    expr  : x
+    axes  : repere
+    color : #DC2626
+    style : courbe
+    layer : 2
+
+deffigure t3 =
+    type  : plot
+    expr  : x - x^3/6
+    axes  : repere
+    color : #EA580C
+    style : courbe
+    layer : 2
+
+deffigure t5 =
+    type  : plot
+    expr  : x - x^3/6 + x^5/120
+    axes  : repere
+    color : #16A34A
+    style : courbe
+    layer : 2
+
+deffigure t7 =
+    type  : plot
+    expr  : x - x^3/6 + x^5/120 - x^7/5040
+    axes  : repere
+    color : #9333EA
+    style : courbe
+    layer : 2
+
+# --- Panneau de droite : les formules ---
+
+deffigure idee =
+    type    : text
+    content : "Idée : remplacer $\sin$ par
+un polynôme qui lui ressemble
+autour de $x = 0$"
+    pos     : (83.5%, 74%)
+    size    : 34px
+
+deffigure eq_t1 =
+    type  : equation
+    expr  : T_1(x) = x
+    pos   : (83.5%, 50%)
+    style : formule
+    color : #DC2626
+
+deffigure eq_t3 =
+    type  : equation
+    expr  : T_3(x) = x - \frac{x^3}{3!}
+    pos   : (83.5%, 50%)
+    style : formule
+    color : #EA580C
+
+deffigure eq_t5 =
+    type  : equation
+    expr  : T_5(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!}
+    pos   : (83.5%, 50%)
+    style : formule
+    color : #16A34A
+
+deffigure eq_t7 =
+    type  : equation
+    expr  : T_7(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!}
+    pos   : (83.5%, 50%)
+    size  : 34px
+    color : #9333EA
+
+deffigure remarque =
+    type    : text
+    content : "Chaque terme ajouté
+étend la zone où l'approximation
+est bonne"
+    pos     : (83.5%, 28%)
+    size    : 30px
+    color   : #4B5563
+
+# --- Conclusion ---
+
+deffigure serie =
+    type  : equation
+    expr  : \sin(x) = \sum_{n=0}^{\infty} \frac{(-1)^n}{(2n+1)!} \, x^{2n+1}
+    pos   : (83.5%, 50%)
+    size  : 40px
+    color : #1E3A8A
+
+deffigure cadre =
+    type   : rect
+    pos    : (83.5%, 50%)
+    anchor : center
+    width  : 52%
+    height : 16%
+    color  : #1E3A8A
+    stroke : 3px
+
+# --- Un point qui parcourt la courbe ---
+
+deffigure point =
+    type   : circle
+    center : repere(-6.5, 0)
+    radius : 1.1%
+    fill   : #2563EB
+    color  : white
+    stroke : 2px
+    layer  : 3
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : ["Votre calculatrice ne connaît pas le sinus. Elle ne sait faire que des additions et des multiplications. Alors comment calcule-t-elle sinus de x ?", "Your calculator doesn't know the sine function. It can only add and multiply. So how does it compute sine of x?"]
+}
+
+7.000 => {
+    end     : [titre fadeout(0.8s), sous_titre fadeout(0.8s)]
+    start   : [repere fadein(1s), sinus fadein(1.5s), nom_sinus fadein(1.5s), point grow(0.5s)]
+    anim    : [point follow(path=sinus, 4s, ease=linear)]
+    comment : ["Voici la fonction sinus.", "Here is the sine function."]
+}
+
+10.000 => {
+    start   : [idee fadein(1s)]
+    comment : ["L'idée : la remplacer par un polynôme, qui ne demande que des additions et des multiplications, et qui lui ressemble autour de zéro.", "The idea: replace it with a polynomial, which only needs additions and multiplications, and which looks like it around zero."]
+}
+
+13.000 => {
+    end     : [point fadeout(0.5s)]
+}
+
+18.000 => {
+    end     : [idee fadeout(0.8s)]
+    start   : [t1 fadein(1s), eq_t1 fadein(1s)]
+    comment : ["Premier essai : la droite y égale x. Près de zéro, elle colle au sinus. Mais elle s'en écarte très vite.", "First try: the line y equals x. Near zero, it hugs the sine. But it drifts away very quickly."]
+}
+
+25.000 => {
+    end     : [t1 fadeout(1s), eq_t1 fadeout(0.6s)]
+    start   : [t3 fadein(1s), eq_t3 fadein(1s)]
+    comment : ["On corrige avec un terme en x au cube. La courbe orange suit le sinus un peu plus loin.", "We correct it with an x cubed term. The orange curve follows the sine a little further."]
+}
+
+31.500 => {
+    end     : [t3 fadeout(1s), eq_t3 fadeout(0.6s)]
+    start   : [t5 fadein(1s), eq_t5 fadein(1s), remarque fadein(1s)]
+    comment : ["Puis un terme en x puissance cinq. Chaque terme ajouté étend la zone où l'approximation est bonne.", "Then an x to the fifth term. Each new term widens the zone where the approximation is good."]
+}
+
+38.000 => {
+    end     : [t5 fadeout(1s), eq_t5 fadeout(0.6s)]
+    start   : [t7 fadein(1s), eq_t7 fadein(1s)]
+    comment : ["Avec quatre termes, la courbe violette colle au sinus sur presque tout l'écran.", "With four terms, the purple curve hugs the sine across almost the whole screen."]
+}
+
+44.500 => {
+    end     : [t7 fadeout(1s), eq_t7 fadeout(0.6s), remarque fadeout(0.6s)]
+    start   : [serie fadein(1.2s), cadre grow(0.8s)]
+    comment : ["En continuant à l'infini, on obtient exactement sinus de x : c'est sa série de Taylor. Votre calculatrice en garde juste assez de termes pour être précise.", "Going on forever gives exactly sine of x: this is its Taylor series. Your calculator keeps just enough terms to be accurate."]
+}
+
+46.500 => {
+    anim    : [serie [scale(1.12, 0.6s), scale(1, 0.6s)]]
+}
+
+55.000 => {
+    comment : none
+}

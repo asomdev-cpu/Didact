@@ -107,6 +107,11 @@ impl Player {
             .collect()
     }
 
+    /// Le fichier affiche-t-il ses sous-titres (`subtitles : off` : non)
+    pub fn subtitles(&self) -> bool {
+        self.timeline.subtitles()
+    }
+
     /// Sous-titre à l'instant `t` dans la langue `lang` (sinon la langue par défaut)
     pub fn comment(&self, t: f64, lang: Option<String>) -> Option<String> {
         self.timeline.frame_at(t, lang.as_deref()).comment.map(|s| s.to_string())
