@@ -1,0 +1,197 @@
+# ─────────────────────────────────────────────
+#  Le pendule et l'espace des phases
+#  Mini-cours narré (voix : didact demos/pendule.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window     : [16:9]
+background : #111827
+subtitles  : off
+
+[figures]
+
+defparam T = 0
+defparam Z = 3.2
+defparam D = 0
+
+deffunction th(t) = 0.9*exp(-0.125*t)*cos(0.992*t)
+deffunction om(t) = 0.9*exp(-0.125*t)*(-0.125*cos(0.992*t) - 0.992*sin(0.992*t))
+
+defstyle clair =
+    color : #E5E7EB
+
+deffigure titre =
+    type    : text
+    content : "Le pendule"
+    pos     : (50%, 56%)
+    size    : 80px
+    style   : clair
+
+deffigure sous_titre =
+    type    : text
+    content : "tout son avenir dans une seule image"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #9CA3AF
+
+# --- Le pendule, à gauche ---
+
+deffigure p =
+    type   : axes
+    from   : (2%, 10%)
+    to     : (34%, 90%)
+    xrange : [-1.2, 1.2]
+    yrange : [-1.4, 0.4]
+
+deffigure plafond =
+    type   : line
+    from   : p(-0.5, 0)
+    to     : p(0.5, 0)
+    color  : #6B7280
+    stroke : 4px
+
+deffigure tige =
+    type   : line
+    from   : p(0, 0)
+    to     : p(sin(th(T)), -cos(th(T)))
+    color  : #D1D5DB
+    stroke : 4px
+
+deffigure boule =
+    type   : circle
+    center : p(sin(th(T)), -cos(th(T)))
+    radius : 2.3%
+    fill   : #F59E0B
+    color  : #FCD34D
+    layer  : 2
+
+deffigure arc_angle =
+    type       : arc
+    axes       : p
+    center     : p(0, 0)
+    radius     : 0.3
+    from_angle : -90
+    to_angle   : -90 + th(T)*180/pi
+    color      : #38BDF8
+    stroke     : 3px
+
+deffigure nom_angle =
+    type    : text
+    content : "angle"
+    pos     : p(-0.6, -0.35)
+    size    : 32px
+    color   : #38BDF8
+
+# --- L'espace des phases, à droite ---
+
+deffigure ph =
+    type   : axes
+    from   : (38%, 6%)
+    to     : (98%, 88%)
+    xrange : [-7, 7]
+    yrange : [-3.6, 3.6]
+    equal  : false
+    zoom   : Z
+    xlabel : "angle"
+    ylabel : "vitesse"
+    ticks  : false
+    color  : #6B7280
+
+deffigure trace =
+    type   : curve
+    axes   : ph
+    expr   : (th(t), om(t))
+    t      : [0, T]
+    color  : #F59E0B
+    stroke : 3px
+    layer  : 2
+
+deffigure etat =
+    type   : circle
+    center : ph(th(T), om(T))
+    radius : 1.1%
+    fill   : #F59E0B
+    color  : white
+    layer  : 3
+
+deffigure champ =
+    type      : field
+    axes      : ph
+    expr      : (y, -sin(x) - 0.25*y)
+    density   : (26, 14)
+    normalize : true
+    length    : 0.6
+    colormap  : [#334155, #94A3B8]
+    opacity   : 0.9
+
+deffigure foule =
+    type     : trajectory
+    axes     : ph
+    ode      : (y, -sin(x) - 0.25*y)
+    init     : (-7 + 14*rand(k), -3.5 + 7*rand(k, 1))
+    count    : 160
+    duration : D
+    trail    : 3
+    head     : 3
+    colormap : plasma
+    stroke   : 2px
+    layer    : 2
+
+deffigure legende =
+    type    : text
+    content : "un point = un état (angle, vitesse)"
+    pos     : (68%, 97%)
+    anchor  : top
+    size    : 34px
+    color   : #E5E7EB
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Un pendule qui se balance, c'est simple à regarder. Mais comment décrire tout ce qu'il peut faire, d'un seul coup d'œil ?"
+}
+
+6.500 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [plafond fadein(0.5s), tige fadein(0.8s), boule grow(0.6s), arc_angle fadein(0.8s), nom_angle fadein(0.8s)]
+    comment : "Voici notre pendule, écarté de sa position de repos."
+}
+
+10.000 => {
+    start   : [ph fadein(1s), etat grow(0.5s), trace fadein(0.3s), legende fadein(1s)]
+    comment : "À chaque instant, son état tient en deux nombres : son angle, et sa vitesse. Plaçons ces deux nombres comme un point dans un plan. C'est l'espace des phases."
+}
+
+20.000 => {
+    anim    : [T to(16, 16s, ease=linear)]
+    comment : "Lâchons le pendule. Quand il oscille, le point tourne : l'angle et la vitesse s'échangent sans cesse. Et comme les frottements le freinent, le point spirale vers le centre, où le pendule s'arrête."
+}
+
+37.000 => {
+    end     : [etat fadeout(0.5s)]
+    anim    : [Z to(1, 3s)]
+    start   : [champ fadein(2s)]
+    comment : "Prenons du recul. En chaque point de ce plan, les lois de la physique disent dans quelle direction l'état va bouger. Ce sont ces flèches."
+}
+
+46.000 => {
+    end     : [trace fadeout(1s)]
+    start   : [foule fadein(0.5s)]
+    anim    : [D to(14, 14s, ease=linear)]
+    comment : "Lâchons maintenant des centaines de pendules, avec toutes sortes d'angles et de vitesses. Chacun suit les flèches."
+}
+
+53.000 => {
+    comment : "Ceux qui ont beaucoup d'élan font un ou plusieurs tours complets, par-dessus le pivot, avant de retomber dans un creux. Tous finissent au repos, pendus vers le bas."
+}
+
+62.000 => {
+    comment : "Toute l'histoire possible du pendule tient dans cette seule image. C'est la force de l'espace des phases."
+}
+
+69.000 => {
+    comment : none
+}

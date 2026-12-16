@@ -1,0 +1,222 @@
+# ─────────────────────────────────────────────
+#  Le tri à bulles : ranger des nombres en comparant des voisins
+#  Mini-cours narré (voix : didact demos/tri_bulles.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : algorithme  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+
+[figures]
+
+defparam nc = 0
+
+deffigure titre =
+    type    : text
+    content : "Le tri à bulles"
+    pos     : (50%, 56%)
+    size    : 80px
+
+deffigure sous_titre =
+    type    : text
+    content : "ranger des nombres, deux par deux"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+deffigure tab =
+    type   : array
+    values : [4, 2, 5, 1, 3]
+    pos    : (50%, 58%)
+    cell   : 16%
+    font   : 72px
+    grid_color : #374151
+
+deffigure regle =
+    type    : text
+    content : "Deux voisins dans le mauvais ordre ? On les échange."
+    pos     : (50%, 85%)
+    size    : 44px
+    color   : #1E3A8A
+
+deffigure compteur =
+    type    : text
+    content : "comparaisons : #{round(nc):0}"
+    pos     : (50%, 30%)
+    size    : 40px
+    color   : #4B5563
+
+deffigure cout =
+    type  : equation
+    expr  : \text{comparaisons} = 4 + 3 + 2 + 1 = 10 \qquad n \text{ nombres} : \frac{n(n-1)}{2}
+    pos   : (50%, 16%)
+    size  : 44px
+    color : #1E3A8A
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Comment un ordinateur range-t-il des nombres dans l'ordre ? Voici la méthode la plus simple de toutes : le tri à bulles."
+}
+
+6.500 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [tab fadein(1s)]
+    comment : "Voici cinq nombres, en désordre."
+}
+
+9.500 => {
+    start   : [regle write(1.5s), compteur fadein(0.8s)]
+    comment : "La règle tient en une phrase : on compare deux voisins, et s'ils sont dans le mauvais ordre, on les échange."
+}
+
+16.000 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,1)"), tab color(to=#FDE68A, 0.3s, part="(1,2)"), nc to(1, 0.2s)]
+    comment : "Quatre est plus grand que deux : on les échange."
+}
+
+17.200 => {
+    anim    : [tab swap(1, 2, 0.6s)]
+}
+
+18.650 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,1)"), tab color(to=#FFFFFF, 0.3s, part="(1,2)")]
+}
+
+19.300 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,2)"), tab color(to=#FDE68A, 0.3s, part="(1,3)"), nc to(2, 0.2s)]
+    comment : "Quatre et cinq sont dans le bon ordre : on n'y touche pas."
+}
+
+21.950 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,2)"), tab color(to=#FFFFFF, 0.3s, part="(1,3)")]
+}
+
+22.600 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,3)"), tab color(to=#FDE68A, 0.3s, part="(1,4)"), nc to(3, 0.2s)]
+    comment : "Cinq et un : on échange."
+}
+
+23.800 => {
+    anim    : [tab swap(3, 4, 0.6s)]
+}
+
+25.250 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,3)"), tab color(to=#FFFFFF, 0.3s, part="(1,4)")]
+}
+
+25.900 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,4)"), tab color(to=#FDE68A, 0.3s, part="(1,5)"), nc to(4, 0.2s)]
+    comment : "Cinq et trois : on échange encore."
+}
+
+27.100 => {
+    anim    : [tab swap(4, 5, 0.6s)]
+}
+
+28.550 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,4)"), tab color(to=#FFFFFF, 0.3s, part="(1,5)")]
+}
+
+29.200 => {
+    anim    : [tab color(to=#86EFAC, 0.5s, part="(1,5)")]
+    comment : "Le plus grand nombre a été poussé jusqu'au bout, comme une bulle qui remonte à la surface. Il est à sa place pour de bon."
+}
+
+34.200 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,1)"), tab color(to=#FDE68A, 0.3s, part="(1,2)"), nc to(5, 0.2s)]
+    comment : "On recommence depuis le début, mais en s'arrêtant un cran plus tôt."
+}
+
+36.350 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,1)"), tab color(to=#FFFFFF, 0.3s, part="(1,2)")]
+}
+
+36.850 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,2)"), tab color(to=#FDE68A, 0.3s, part="(1,3)"), nc to(6, 0.2s)]
+}
+
+37.350 => {
+    anim    : [tab swap(2, 3, 0.6s)]
+}
+
+37.400 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,2)"), tab color(to=#FFFFFF, 0.3s, part="(1,3)")]
+}
+
+37.900 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,3)"), tab color(to=#FDE68A, 0.3s, part="(1,4)"), nc to(7, 0.2s)]
+}
+
+38.400 => {
+    anim    : [tab swap(3, 4, 0.6s)]
+}
+
+38.450 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,3)"), tab color(to=#FFFFFF, 0.3s, part="(1,4)")]
+}
+
+38.950 => {
+    anim    : [tab color(to=#86EFAC, 0.5s, part="(1,4)")]
+    comment : "Le quatre rejoint sa place. À chaque passage, un nombre de plus est rangé."
+}
+
+41.950 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,1)"), tab color(to=#FDE68A, 0.3s, part="(1,2)"), nc to(8, 0.2s)]
+    comment : "Troisième passage."
+}
+
+42.450 => {
+    anim    : [tab swap(1, 2, 0.6s)]
+}
+
+44.100 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,1)"), tab color(to=#FFFFFF, 0.3s, part="(1,2)")]
+}
+
+44.600 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,2)"), tab color(to=#FDE68A, 0.3s, part="(1,3)"), nc to(9, 0.2s)]
+}
+
+45.150 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,2)"), tab color(to=#FFFFFF, 0.3s, part="(1,3)")]
+}
+
+45.650 => {
+    anim    : [tab color(to=#86EFAC, 0.5s, part="(1,3)")]
+    comment : "Le trois est rangé."
+}
+
+48.650 => {
+    anim    : [tab color(to=#FDE68A, 0.3s, part="(1,1)"), tab color(to=#FDE68A, 0.3s, part="(1,2)"), nc to(10, 0.2s)]
+    comment : "Et un dernier, pour vérifier."
+}
+
+50.800 => {
+    anim    : [tab color(to=#FFFFFF, 0.3s, part="(1,1)"), tab color(to=#FFFFFF, 0.3s, part="(1,2)")]
+}
+
+51.300 => {
+    anim    : [tab color(to=#86EFAC, 0.5s, part="(1,2)")]
+}
+
+54.300 => {
+    anim    : [tab color(to=#86EFAC, 0.5s, part="(1,1)")]
+    comment : "Plus aucun échange : tout est trié. Le plus petit nombre a fini en tête."
+}
+
+58.800 => {
+    start   : [cout write(1.5s)]
+    comment : "Pour cinq nombres, il a fallu dix comparaisons. Pour n nombres, il en faut environ n au carré sur deux."
+}
+
+65.800 => {
+    comment : "C'est simple, mais lent : pour un million de nombres, cela ferait cinq cents milliards de comparaisons. D'autres méthodes, comme le tri fusion, font bien mieux."
+}
+
+75.800 => {
+    comment : none
+}

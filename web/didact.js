@@ -402,7 +402,7 @@ class DidactPlayer extends HTMLElement {
     const pixels = this.player.render(tl, w, h);
     const image = new ImageData(new Uint8ClampedArray(pixels.buffer, pixels.byteOffset, pixels.length), w, h);
     this.ctx.putImageData(image, 0, 0);
-    this.$(".subtitle").textContent = this.player.comment(tl, this.currentLang) ?? "";
+    this.$(".subtitle").textContent = (this.player.subtitles() && this.player.comment(tl, this.currentLang)) || "";
     for (const warning of this.player.takeWarnings()) console.warn("Didact :", warning);
   }
 }

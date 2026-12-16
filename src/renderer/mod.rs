@@ -791,9 +791,14 @@ fn color_parts(st: &FigureState, t: f64, shapes: &mut [Shape], fig: &ResolvedFig
             let built = discrete::build(fig, scene, refs)?;
             let ids = discrete::part_indices(&built, part).ok_or_else(|| format!("part « {} » introuvable", part))?;
             let n = shapes.len();
+            // Fond d'une case d'array : seul le remplissage change, la grille reste
+            let keep_grid = fig.ftype == "array" && !part.trim_start().starts_with("text");
             for i in ids.into_iter().filter(|i| *i < n) {
                 if let Some(c) = &mut shapes[i].fill {
                     *c = mix_color(*c, target, e);
+                }
+                if keep_grid {
+                    continue;
                 }
                 if let Some((c, _)) = &mut shapes[i].stroke {
                     *c = mix_color(*c, target, e);

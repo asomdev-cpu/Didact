@@ -18,7 +18,9 @@ cp web/pkg/didact.js web/pkg/didact_bg.wasm _site/pkg/
 for f in $(grep -o 'fichier: "[^"]*"' web/galerie/demos.js | cut -d'"' -f2); do
     mkdir -p "_site/demos/$(dirname "$f")"
     cp "$f" "_site/demos/$f"
+    # Voix générées par `didact <démo> --voice` (dossier <nom>_voix/ à côté du .dct)
+    voix="${f%.dct}_voix"
+    [ -d "$voix" ] && cp -r "$voix" "_site/demos/$(dirname "$f")/"
 done
 cp -r images _site/demos/
-cp demo_audio/*.wav _site/demos/demo_audio/
 echo "OK : _site/ ($(du -sh _site | cut -f1))"

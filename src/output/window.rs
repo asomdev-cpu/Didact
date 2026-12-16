@@ -411,8 +411,8 @@ impl DidactApp {
             ui.painter().image(tex.id(), rect, uv, egui::Color32::WHITE);
         }
 
-        // Sous-titre
-        if let Some(text) = frame.comment {
+        // Sous-titre (`subtitles : off` : la voix seule)
+        if let (true, Some(text)) = (self.timeline.subtitles(), frame.comment) {
             let font = egui::FontId::proportional((size.y * 0.04).clamp(12.0, 32.0));
             let galley = ui.painter().layout(
                 text.to_string(),

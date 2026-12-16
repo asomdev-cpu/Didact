@@ -136,7 +136,7 @@ pub fn export(
             for (name, reason) in renderer::render_frame_parallel(&frame, &scene, &mut backend) {
                 warnings.insert(format!("'{}' non dessinée : {}", name, reason));
             }
-            if opts.subtitles {
+            if opts.subtitles && timeline.subtitles() {
                 if let Some(c) = frame.comment {
                     if let Err(e) = draw_subtitle(&mut backend, c) {
                         warnings.insert(format!("sous-titre non dessiné : {}", e));

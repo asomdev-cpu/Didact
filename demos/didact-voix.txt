@@ -1,0 +1,6 @@
+# Voix des démos : Pocket TTS de Kyutai (gratuit, hors ligne, la même voix que Didact Studio).
+# Programme : https://github.com/kyutai-labs/pocket-tts/releases (archive pocket-tts-<version>-<cible>),
+# à mettre dans le PATH. Le modèle de chaque langue (≈ 210 Mo) est téléchargé au premier usage.
+#   didact demos/pythagore.dct --voice
+FR : pocket-tts generate -q --language french --text {text} --output-path {out}
+EN : pocket-tts generate -q --language english --text {text} --output-path {out}

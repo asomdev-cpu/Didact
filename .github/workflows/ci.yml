@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           status=0
-          for f in *.dct demo_audio/*.dct; do
+          for f in *.dct demos/*.dct demo_audio/*.dct; do
             echo "::group::$f"
             if ./target/release/didact "$f" --check; then
               echo "OK"

@@ -39,6 +39,7 @@ deffigure titre =
 | `languages` | `[FR, EN, ...]` : ordre des traductions dans `comment` | `[FR]` |
 | `default_lang` | langue jouée sans `--lang` | `FR` |
 | `decimal` | `comma` : les nombres affichés (`#{...}`, graduations) s'écrivent `2,5` ; `point` | `point` |
+| `subtitles` | `off` : les `comment` ne s'affichent pas à l'écran ; ils restent lus par la voix (`--voice`, voix de Didact Studio). Utile quand la vidéo a une voix off | `on` |
 
 Une propriété inconnue est une erreur.
 

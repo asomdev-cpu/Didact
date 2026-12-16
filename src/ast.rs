@@ -22,6 +22,8 @@ pub struct Config {
     pub default_lang: String,
     /// `decimal : comma` : les nombres affichés (`#{...}`, graduations) s'écrivent 2,5
     pub decimal_comma: bool,
+    /// `subtitles : off` : les `comment` ne s'affichent pas (ils restent lus par la voix)
+    pub subtitles: bool,
     /// Ligne de chaque propriété écrite dans [config] (ex: "default_lang" → 4)
     pub lines: HashMap<String, usize>,
 }
@@ -34,6 +36,7 @@ impl Default for Config {
             languages: vec!["FR".to_string()],
             default_lang: "FR".to_string(),
             decimal_comma: false,
+            subtitles: true,
             lines: HashMap::new(),
         }
     }

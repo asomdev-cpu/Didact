@@ -1,0 +1,319 @@
+# ─────────────────────────────────────────────
+#  Le théorème de Pythagore, sans calcul : une preuve par découpage
+#  Mini-cours narré (voix : didact demos/pythagore.dct --voice)
+# ─────────────────────────────────────────────
+
+# grille : intuition  (voir Readme/PEDAGOGIE.md)
+
+[config]
+window    : [16:9]
+subtitles : off
+
+[figures]
+
+defstyle triangle =
+    fill   : #93C5FD
+    color  : #1D4ED8
+    stroke : 3px
+    layer  : 2
+
+defstyle cote =
+    size  : 52px
+    color : #1E3A8A
+
+defstyle carre =
+    color  : #374151
+    stroke : 3px
+    layer  : 1
+
+# --- Titre ---
+
+deffigure titre =
+    type    : text
+    content : "Le théorème de Pythagore"
+    pos     : (50%, 56%)
+    size    : 72px
+
+deffigure sous_titre =
+    type    : text
+    content : "une preuve sans calcul"
+    pos     : (50%, 44%)
+    size    : 40px
+    color   : #6B7280
+
+# --- Deux repères invisibles : à gauche et à droite ---
+
+deffigure r1 =
+    type   : axes
+    from   : (5%, 8%)
+    to     : (45%, 82%)
+    xrange : [-0.8, 7.8]
+    yrange : [-0.8, 7.8]
+
+deffigure r2 =
+    type   : axes
+    from   : (55%, 8%)
+    to     : (95%, 82%)
+    xrange : [-0.8, 7.8]
+    yrange : [-0.8, 7.8]
+
+# --- Le triangle de départ et ses côtés (a = 3, b = 4, c = 5) ---
+
+deffigure t1 =
+    type   : polygon
+    points : [r1(0, 0), r1(3, 0), r1(0, 4)]
+    style  : triangle
+
+deffigure la =
+    type    : text
+    content : "$a$"
+    pos     : r1(1.5, -0.45)
+    style   : cote
+
+deffigure lb =
+    type    : text
+    content : "$b$"
+    pos     : r1(-0.45, 2)
+    style   : cote
+
+deffigure lc =
+    type    : text
+    content : "$c$"
+    pos     : r1(1.85, 2.3)
+    style   : cote
+
+deffigure angle_droit =
+    type   : polygon
+    points : [r1(0.45, 0), r1(0.45, 0.45), r1(0, 0.45)]
+    closed : false
+    color  : #1D4ED8
+    stroke : 2px
+    layer  : 3
+
+deffigure enonce =
+    type  : equation
+    expr  : a^2 + b^2 = c^2
+    pos   : (75%, 50%)
+    size  : 72px
+
+deffigure question =
+    type    : text
+    content : "Pourquoi ?"
+    pos     : below(enonce, 5%)
+    size    : 44px
+    color   : #6B7280
+
+# --- À gauche : quatre triangles autour d'un carré incliné ---
+
+deffigure grand1 =
+    type   : polygon
+    points : [r1(0, 0), r1(7, 0), r1(7, 7), r1(0, 7)]
+    style  : carre
+
+deffigure t2 =
+    type   : polygon
+    points : [r1(3, 0), r1(7, 0), r1(7, 3)]
+    style  : triangle
+
+deffigure t3 =
+    type   : polygon
+    points : [r1(7, 3), r1(7, 7), r1(4, 7)]
+    style  : triangle
+
+deffigure t4 =
+    type   : polygon
+    points : [r1(4, 7), r1(0, 7), r1(0, 4)]
+    style  : triangle
+
+deffigure carre_c =
+    type   : polygon
+    points : [r1(3, 0), r1(7, 3), r1(4, 7), r1(0, 4)]
+    fill   : #FDE68A
+    color  : #B45309
+    stroke : 3px
+
+deffigure aire_c =
+    type    : text
+    content : "$c^2$"
+    pos     : r1(3.5, 3.5)
+    size    : 64px
+    color   : #92400E
+    layer   : 3
+
+# --- À droite : les mêmes pièces, avant puis après le déplacement ---
+
+deffigure grand2 =
+    type   : polygon
+    points : [r2(0, 0), r2(7, 0), r2(7, 7), r2(0, 7)]
+    style  : carre
+
+deffigure u1 =
+    type   : polygon
+    points : [r2(0, 0), r2(3, 0), r2(0, 4)]
+    style  : triangle
+
+deffigure u2 =
+    type   : polygon
+    points : [r2(3, 0), r2(7, 0), r2(7, 3)]
+    style  : triangle
+
+deffigure u3 =
+    type   : polygon
+    points : [r2(7, 3), r2(7, 7), r2(4, 7)]
+    style  : triangle
+
+deffigure u4 =
+    type   : polygon
+    points : [r2(4, 7), r2(0, 7), r2(0, 4)]
+    style  : triangle
+
+# places d'arrivée
+deffigure v1 =
+    type   : polygon
+    points : [r2(3, 3), r2(7, 3), r2(3, 0)]
+    style  : triangle
+
+deffigure v3 =
+    type   : polygon
+    points : [r2(3, 3), r2(3, 7), r2(0, 3)]
+    style  : triangle
+
+deffigure v4 =
+    type   : polygon
+    points : [r2(0, 7), r2(0, 3), r2(3, 7)]
+    style  : triangle
+
+deffigure carre_a =
+    type   : polygon
+    points : [r2(0, 0), r2(3, 0), r2(3, 3), r2(0, 3)]
+    fill   : #FCA5A5
+    color  : #B91C1C
+    stroke : 3px
+
+deffigure carre_b =
+    type   : polygon
+    points : [r2(3, 3), r2(7, 3), r2(7, 7), r2(3, 7)]
+    fill   : #86EFAC
+    color  : #15803D
+    stroke : 3px
+
+deffigure aire_a =
+    type    : text
+    content : "$a^2$"
+    pos     : r2(1.5, 1.5)
+    size    : 52px
+    color   : #991B1B
+    layer   : 3
+
+deffigure aire_b =
+    type    : text
+    content : "$b^2$"
+    pos     : r2(5, 5)
+    size    : 64px
+    color   : #166534
+    layer   : 3
+
+deffigure egal =
+    type    : text
+    content : "$=$"
+    pos     : (50%, 45%)
+    size    : 80px
+
+deffigure conclusion =
+    type  : equation
+    expr  : \textcolor{B91C1C}{a^2} + \textcolor{15803D}{b^2} = \textcolor{B45309}{c^2}
+    pos   : (50%, 91%)
+    size  : 60px
+
+deffigure cadre =
+    type          : frame
+    around        : conclusion
+    padding       : 1.5%
+    corner_radius : 1%
+    color         : #1E3A8A
+    stroke        : 3px
+
+[timeline]
+
+0.000 => {
+    start   : [titre fadein(1s), sous_titre fadein(1.5s)]
+    comment : "Le théorème de Pythagore est sans doute le plus célèbre des mathématiques. Plutôt que de le réciter, on va le voir."
+}
+
+6.000 => {
+    end     : [titre fadeout(0.6s), sous_titre fadeout(0.6s)]
+    start   : [t1 draw(1.2s), angle_droit fadein(1s)]
+    comment : "Prenons un triangle rectangle."
+}
+
+8.000 => {
+    start   : [la write(0.6s), lb write(0.6s)]
+    comment : "Ses deux petits côtés mesurent a et b."
+}
+
+10.500 => {
+    start   : [lc write(0.6s)]
+    anim    : [t1 color(to=#DC2626, 0.5s)]
+    comment : "Le grand côté, en face de l'angle droit, s'appelle l'hypoténuse. Il mesure c."
+}
+
+14.000 => {
+    anim    : [t1 color(to=#1D4ED8, 0.5s)]
+    start   : [enonce write(1.5s)]
+    comment : "Le théorème dit ceci : a au carré, plus b au carré, égale c au carré."
+}
+
+18.500 => {
+    start   : [question fadein(0.8s)]
+    comment : "Mais pourquoi est-ce vrai, pour tous les triangles rectangles ?"
+}
+
+22.000 => {
+    end     : [enonce fadeout(0.6s), question fadeout(0.6s), angle_droit fadeout(0.6s)]
+    start   : [t2 fadein(0.8s), t3 fadein(0.8s), t4 fadein(0.8s)]
+    comment : "Faisons quatre copies du triangle, et tournons-les comme ceci."
+}
+
+26.000 => {
+    start   : [grand1 draw(1.2s)]
+    comment : "Ensemble, ils forment un grand carré, de côté a plus b."
+}
+
+29.500 => {
+    end     : [la fadeout(0.4s), lb fadeout(0.4s), lc fadeout(0.4s)]
+    start   : [carre_c fadein(1s), aire_c write(0.8s)]
+    comment : "Au milieu, il reste un trou : un carré incliné, dont le côté est l'hypoténuse. Son aire vaut c au carré."
+}
+
+35.000 => {
+    start   : [grand2 draw(1s), u1 fadein(1s), u2 fadein(1s), u3 fadein(1s), u4 fadein(1s)]
+    comment : "Prenons maintenant un deuxième grand carré, exactement pareil."
+}
+
+38.500 => {
+    anim    : [u1 transform(to=v1, 2s, rigid=true), u3 transform(to=v3, 2s, rigid=true), u4 transform(to=v4, 2s, rigid=true)]
+    comment : "Et faisons glisser les triangles, sans les déformer."
+}
+
+42.000 => {
+    start   : [carre_a fadein(1s), carre_b fadein(1s), aire_a write(0.8s), aire_b write(0.8s)]
+    comment : "Cette fois, il reste deux trous : un carré de côté a, et un carré de côté b. Leur aire totale vaut a au carré plus b au carré."
+}
+
+49.000 => {
+    start   : [egal grow(0.6s)]
+    comment : "Or les deux grands carrés sont identiques, et ils contiennent les quatre mêmes triangles. Ce qui reste est donc forcément de la même taille."
+}
+
+56.000 => {
+    start   : [conclusion write(1.5s), cadre grow(0.8s)]
+    comment : "Ainsi, a au carré plus b au carré égale c au carré. C'est le théorème de Pythagore, démontré sans un seul calcul."
+}
+
+63.000 => {
+    anim    : [conclusion [scale(1.1, 0.5s), scale(1, 0.5s)]]
+}
+
+64.500 => {
+    comment : none
+}

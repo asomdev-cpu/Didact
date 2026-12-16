@@ -91,7 +91,7 @@ fn proprietes_communes_animations_et_fonctions_documentees() {
     let values = crate::renderer::geometry::MARKERS
         .iter()
         .chain(crate::renderer::three::PALETTES.iter().map(|p| &p.0))
-        .chain(["linear", "smooth", "ease_in", "ease_out", "window", "background", "languages", "default_lang", "decimal"].iter());
+        .chain(["linear", "smooth", "ease_in", "ease_out", "window", "background", "languages", "default_lang", "decimal", "subtitles"].iter());
     for v in values {
         if !has_word(SPEC, v) {
             m.push(format!("SPEC : valeur {}", v));
