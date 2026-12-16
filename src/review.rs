@@ -29,6 +29,7 @@ const READING_WORDS_PER_S: f64 = 3.5;
 const QUESTION_THINK_S: f64 = 1.5;
 const CALM_AFTER_S: f64 = 0.5;
 const DEAD_TIME_S: f64 = 5.0;
+/// Déplacements indépendants (pas ensemble) au même moment
 const MANY_MOVING: usize = 3;
 const MANY_ARRIVALS: usize = 5;
 const LONG_PART_S: f64 = 180.0;
@@ -74,6 +75,34 @@ struct Motion {
     start: f64,
     end: f64,
     line: usize,
+    kind: MotionKind,
+    /// Nom de l'animation (move, to, transform…)
+    anim: String,
+}
+
+/// Ce que l'œil doit faire pendant un mouvement
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum MotionKind {
+    /// Se déplace (move, rotate, scale, follow, slide, swap, paramètre qui ne change qu'une
+    /// position) : plusieurs figures liées qui se déplacent ensemble se suivent facilement
+    Displace,
+    /// Change de valeur ou de forme (transform, paramètre qui change une courbe ou un nombre) :
+    /// chacune demande d'être regardée
+    Change,
+    /// Mise en valeur (color, fill), apparition ou disparition : ne compte pas
+    Other,
+}
+
+/// Propriétés qui ne font que placer une figure
+const POSITION_KEYS: &[&str] = &["pos", "center", "from", "to", "start", "end", "around", "offset", "rotate", "anchor"];
+
+fn motion_kind(anim: &str, figure: &str, param_kinds: &HashMap<String, MotionKind>) -> MotionKind {
+    match anim {
+        "move" | "rotate" | "rotate3d" | "scale" | "follow" | "slidein" | "slideout" | "swap" => MotionKind::Displace,
+        "transform" => MotionKind::Change,
+        "to" => param_kinds.get(figure).copied().unwrap_or(MotionKind::Change),
+        _ => MotionKind::Other,
+    }
 }
 
 /// Mots d'un texte, sans formules LaTeX ni `#{...}`
@@ -229,6 +258,24 @@ fn observe(doc: &ResolvedDocument, timeline: &Timeline, lang: Option<&str>) -> V
     // instant → figures dont on change la couleur (mise en valeur)
     let mut highlights: Vec<(f64, String)> = Vec::new();
 
+    // Un paramètre qui n'apparaît que dans des positions déplace ; sinon il change une forme ou un nombre
+    let mut param_kinds: HashMap<String, MotionKind> = HashMap::new();
+    for (p, _) in &doc.params {
+        let mut kind = None;
+        for f in &doc.figures {
+            for (key, v) in &f.properties {
+                let mentions = format!("{:?}", v).split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == p);
+                if mentions {
+                    let k = if POSITION_KEYS.contains(&key.as_str()) { MotionKind::Displace } else { MotionKind::Change };
+                    if kind != Some(MotionKind::Change) {
+                        kind = Some(k);
+                    }
+                }
+            }
+        }
+        param_kinds.insert(p.clone(), kind.unwrap_or(MotionKind::Other));
+    }
+
     for ev in &doc.timeline {
         let t = ev.timestamp;
         let mut started = Vec::new();
@@ -270,7 +317,15 @@ fn observe(doc: &ResolvedDocument, timeline: &Timeline, lang: Option<&str>) -> V
                             if call.name == "color" || call.name == "glow" {
                                 highlights.push((s, item.figure.clone()));
                             }
-                            motions.push(Motion { figure: item.figure.clone(), start: s, end: s + d, line: call.line });
+                            let kind = motion_kind(&call.name, &item.figure, &param_kinds);
+                            motions.push(Motion {
+                                figure: item.figure.clone(),
+                                start: s,
+                                end: s + d,
+                                line: call.line,
+                                kind,
+                                anim: call.name.clone(),
+                            });
                             s += d;
                         }
                         last_use.insert(item.figure.clone(), s);
@@ -306,29 +361,60 @@ fn observe(doc: &ResolvedDocument, timeline: &Timeline, lang: Option<&str>) -> V
         }
     }
 
-    // 2. Mouvements simultanés (critères 3, 11)
+    // 2. Mouvements simultanés (critères 3, 11). Des figures liées qui se déplacent ensemble (même
+    // animation, même début, même durée) se suivent comme une seule ; ce qui change de valeur ou de
+    // forme demande chacun un regard.
     let mut reported_until = -1.0;
-    let mut starts: Vec<&Motion> = motions.iter().filter(|m| m.end > m.start).collect();
+    let mut starts: Vec<&Motion> = motions.iter().filter(|m| m.end > m.start && m.kind != MotionKind::Other).collect();
     starts.sort_by(|a, b| a.start.total_cmp(&b.start));
     for m in &starts {
         if m.start < reported_until {
             continue;
         }
         let t = m.start + 1e-6;
-        let moving: Vec<&Motion> = starts.iter().copied().filter(|o| o.start <= t && t < o.end).collect();
-        let mut names: Vec<String> = moving.iter().map(|o| o.figure.clone()).collect();
-        names.sort();
-        names.dedup();
-        if names.len() >= MANY_MOVING {
-            reported_until = moving.iter().map(|o| o.end).fold(t, f64::max);
-            out.push(Observation {
-                time: m.start,
-                line: Some(m.line),
-                measure: "mouvements",
-                criteria: &[3, 11],
-                message: format!("{} éléments bougent en même temps ({}) : l'œil peut-il tout suivre ?", names.len(), names.join(", ")),
-                figures: names,
-            });
+        let now: Vec<&Motion> = starts.iter().copied().filter(|o| o.start <= t && t < o.end).collect();
+        let mut changing: Vec<String> = now.iter().filter(|o| o.kind == MotionKind::Change).map(|o| o.figure.clone()).collect();
+        changing.sort();
+        changing.dedup();
+        // Groupes de déplacements : (animation, début, durée)
+        let mut groups: Vec<(String, i64, i64, Vec<String>)> = Vec::new();
+        for o in now.iter().filter(|o| o.kind == MotionKind::Displace) {
+            let key = (o.anim.clone(), (o.start * 1000.0).round() as i64, ((o.end - o.start) * 1000.0).round() as i64);
+            match groups.iter_mut().find(|g| g.0 == key.0 && g.1 == key.1 && g.2 == key.2) {
+                Some(g) => g.3.push(o.figure.clone()),
+                None => groups.push((key.0, key.1, key.2, vec![o.figure.clone()])),
+            }
+        }
+        let message = if changing.len() >= 2 {
+            Some(format!(
+                "{} éléments changent de valeur ou de forme en même temps ({}) : si le but est de voir leur changement, l'œil ne peut en suivre qu'un",
+                changing.len(),
+                changing.join(", ")
+            ))
+        } else if changing.len() == 1 && !groups.is_empty() {
+            let moving: Vec<String> = groups.iter().map(|g| g.3.join("+")).collect();
+            Some(format!(
+                "'{}' change pendant que {} {} : regarde-t-on le changement ou le déplacement ?",
+                changing[0],
+                moving.join(", "),
+                if now.iter().filter(|o| o.kind == MotionKind::Displace).count() > 1 { "se déplacent" } else { "se déplace" }
+            ))
+        } else if groups.len() >= MANY_MOVING {
+            let moving: Vec<String> = groups.iter().map(|g| g.3.join("+")).collect();
+            Some(format!(
+                "{} déplacements indépendants en même temps ({}) : l'œil peut-il tout suivre ?",
+                groups.len(),
+                moving.join(", ")
+            ))
+        } else {
+            None
+        };
+        if let Some(message) = message {
+            reported_until = now.iter().map(|o| o.end).fold(t, f64::max);
+            let mut names: Vec<String> = now.iter().map(|o| o.figure.clone()).collect();
+            names.sort();
+            names.dedup();
+            out.push(Observation { time: m.start, line: Some(m.line), measure: "mouvements", criteria: &[3, 11], figures: names, message });
         }
     }
 
@@ -708,15 +794,30 @@ mod tests {
             figs.push_str(&format!("deffigure c{} =\n    type : circle\n    center : ({}%, 50%)\n    radius : 3%\n", i, 20 + 15 * i));
         }
         let tl = "0.000 => {\n    start : [c0, c1, c2, c3]\n}\n\
-                  1.000 => {\n    anim : [c0 move(up, 5%, 2s), c1 move(up, 5%, 2s), c2 move(up, 5%, 2s)]\n}\n";
+                  1.000 => {\n    anim : [c0 move(up, 5%, 2s), c1 move(up, 5%, 1s), c2 move(down, 5%, 3s)]\n}\n";
         let r = run(&figs, tl);
         assert!(measures(&r).contains(&"mouvements"), "{:?}", r.observations);
+        // Les mêmes, ensemble : une seule chose à suivre
+        let ensemble = tl.replace("1s)", "2s)").replace("down, 5%, 3s", "up, 5%, 2s");
+        assert!(!measures(&run(&figs, &ensemble)).contains(&"mouvements"));
 
-        let tl2 = tl.replace("1.000 =>", "# voulu : trois cercles montent ensemble\n1.000 =>");
+        let tl2 = tl.replace("1.000 =>", "# voulu : trois cercles bougent\n1.000 =>");
         let r2 = run(&figs, &tl2);
         assert!(!measures(&r2).contains(&"mouvements"), "{:?}", r2.observations);
         assert_eq!(r2.silenced, 1);
-        assert_eq!(r2.intended[0].reason, "trois cercles montent ensemble");
+        assert_eq!(r2.intended[0].reason, "trois cercles bougent");
+    }
+
+    #[test]
+    fn valeurs_qui_changent() {
+        let figs = "defparam a = 1\ndefparam b = 1\n\
+                    deffigure ta =\n    type : text\n    content : \"a = #{a:1}\"\n    pos : (30%, 50%)\n\
+                    deffigure tb =\n    type : text\n    content : \"b = #{b:1}\"\n    pos : (70%, 50%)\n";
+        let tl = "0.000 => {\n    start : [ta, tb]\n}\n1.000 => {\n    anim : [a to(3, 2s), b to(5, 2s)]\n}\n";
+        let r = run(figs, tl);
+        let m: Vec<&Observation> = r.observations.iter().filter(|o| o.measure == "mouvements").collect();
+        assert_eq!(m.len(), 1, "{:?}", r.observations);
+        assert!(m[0].message.contains("changent"), "{}", m[0].message);
     }
 
     #[test]
