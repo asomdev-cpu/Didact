@@ -36,6 +36,8 @@ defrepeat rr = m(@i, 2) for i in 0..7     # rr_0 … rr_7 + groupe rr
 
 ## Méthode de travail
 
+Pour une vidéo qui fait apprendre (profil, scénario, grille de 21 critères) : [PEDAGOGIE.md](PEDAGOGIE.md).
+
 1. Écrire le `.dct`.
 2. `didact f.dct --check` jusqu'à « aucun problème » : chaque erreur donne la ligne et souvent une suggestion ; les avertissements signalent une figure hors du cadre ou deux textes qui se chevauchent, avec l'instant.
 3. `didact f.dct --png 2.5 img.png` aux instants clés, et regarder l'image.
@@ -116,4 +118,4 @@ Mise en page : écran 16:9, marges d'environ 5 %, bas de l'écran (y < 12 %) ré
 
 ## Commandes
 
-`didact f.dct` (fenêtre) · `--check [--format json]` · `--png 2.5 img.png` · `--export mp4|html|audio` · `--voice` · `--lang EN` · `didact shift f.dct 16 +2`
+`didact f.dct` (fenêtre) · `--check [--format json]` · `--review [--grille intuition] [--format json]` (relecture pédagogique : observations, pas des fautes ; `# voulu : raison` avant un bloc ou une figure la fait taire) · `--png 2.5 img.png` · `--export mp4|html|audio` · `--voice` · `--lang EN` · `didact shift f.dct 16 +2`

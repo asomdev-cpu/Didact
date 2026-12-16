@@ -64,6 +64,7 @@ Le compilateur lit ce fichier et ouvre une fenêtre avec l'animation — comme m
 | Document | Pour qui |
 |---|---|
 | [**REFERENCE.md**](Readme/REFERENCE.md) | Tous (et les IA) — tout le langage sur une page |
+| [**PEDAGOGIE.md**](Readme/PEDAGOGIE.md) | Tous (et les IA) — écrire une vidéo qui fait apprendre : grille, profils, relecture `--review` |
 | [**SPEC.md**](Readme/SPEC.md) | Utilisateurs — la référence complète pour écrire un fichier `.dct` |
 | [**ARCHITECTURE.md**](Readme/ARCHITECTURE.md) | Développeurs — comment fonctionne le compilateur |
 | [**DECISIONS.md**](Readme/DECISIONS.md) | Tous — journal de design, état d'avancement, roadmap |
