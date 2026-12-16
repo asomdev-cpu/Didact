@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Didact — démo</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="didact.js"></script>
+</head>
+<body>
+<header>
+  <div class="contenu">
+    <h1><a href="./">Didact</a></h1>
+    <p id="texte"></p>
+  </div>
+</header>
+<main>
+  <h2 id="titre"></h2>
+  <div id="lecteur"></div>
+  <div class="outils">
+    <button id="voir-source" type="button">Voir le code</button>
+    <a id="telecharger" download>Télécharger le fichier .dct</a>
+    <a id="github">Sur GitHub</a>
+  </div>
+  <pre class="source" id="source" hidden></pre>
+  <div class="voisins"><a id="precedent"></a><a id="suivant"></a></div>
+</main>
+<script type="module">
+import { DEMOS } from "./demos.js";
+
+const id = new URLSearchParams(location.search).get("d");
+const i = Math.max(0, DEMOS.findIndex((d) => d.id === id));
+const demo = DEMOS[i];
+const src = "demos/" + demo.fichier;
+
+document.title = "Didact — " + demo.titre;
+document.getElementById("titre").textContent = demo.titre;
+document.getElementById("texte").textContent = demo.texte;
+
+const player = document.createElement("didact-player");
+player.setAttribute("src", src);
+player.setAttribute("autoplay", "false");
+document.getElementById("lecteur").append(player);
+
+const telecharger = document.getElementById("telecharger");
+telecharger.href = src;
+telecharger.download = demo.fichier.split("/").pop();
+document.getElementById("github").href = "https://github.com/asomdev-cpu/Didact/blob/main/" + demo.fichier;
+
+const pre = document.getElementById("source");
+document.getElementById("voir-source").addEventListener("click", async (e) => {
+  if (!pre.textContent) pre.textContent = await (await fetch(src)).text();
+  pre.hidden = !pre.hidden;
+  e.target.textContent = pre.hidden ? "Voir le code" : "Cacher le code";
+});
+
+for (const [lien, j, fleche] of [["precedent", i - 1, "← "], ["suivant", i + 1, ""]]) {
+  const d = DEMOS[j];
+  if (!d) continue;
+  const a = document.getElementById(lien);
+  a.href = "voir.html?d=" + encodeURIComponent(d.id);
+  a.textContent = lien === "precedent" ? fleche + d.titre : d.titre + " →";
+}
+</script>
+</body>
+</html>

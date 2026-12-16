@@ -12,3 +12,7 @@ web/pkg/
 !images/*.png
 *.html
 !web/index.html
+!web/galerie/*.html
+
+# Galerie web assemblée par web/site.sh
+/_site/

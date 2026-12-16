@@ -165,6 +165,18 @@ Produit un fichier `.html` qui contient tout (le cours, le lecteur et le moteur)
 - Servir `didact_bg.wasm` avec le type `application/wasm` (c'est le cas de la plupart des hébergeurs : GitHub Pages, Netlify, ...).
 - Le moteur est lourd (37 Mo, le compositeur LaTeX en représente la plus grande partie) mais il est mis en cache par le navigateur : seule la première visite le télécharge. Les fichiers `.dct` restent de quelques ko. Pistes pour le réduire : voir « Améliorations prévues » dans `DECISIONS.md`.
 
+### Galerie de démos (GitHub Pages)
+
+`web/galerie/` est un petit site qui présente les démos du dépôt : une page d'accueil avec une vignette par démo (rendue par le moteur dans le navigateur), et une page par démo avec le lecteur, le code `.dct` et un lien de téléchargement. La liste des démos est dans `web/galerie/demos.js`.
+
+```
+./web/site.sh                 # compile le moteur puis assemble le site dans _site/
+NOBUILD=1 ./web/site.sh       # réutilise web/pkg déjà compilé
+python3 -m http.server 8000 --directory _site     # puis http://localhost:8000/
+```
+
+Le workflow `.github/workflows/pages.yml` fait la même chose à chaque push sur `main` et publie `_site/` sur GitHub Pages. À activer une seule fois dans le dépôt : Settings → Pages → Source : « GitHub Actions ».
+
 ## 6. Limites actuelles
 
 - Voix : si `didact cours.dct --voice` a été lancé, mettre le dossier `cours_voix/` à côté du `.dct` sur le site ; la voix suit la langue choisie.
