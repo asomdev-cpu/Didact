@@ -1,6 +1,6 @@
 # Didact — Architecture technique
 
-**Version : 0.2**
+**Version : 1.0**
 
 Document technique pour les contributeurs et développeurs travaillant sur le compilateur Didact lui-même. **Ce n'est pas la documentation du langage** (voir `SPEC.md`).
 

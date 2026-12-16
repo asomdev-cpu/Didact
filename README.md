@@ -2,7 +2,9 @@
 
 > Langage de description d'animations éducatives — style 3Blue1Brown, accessible à tous, embarquable partout.
 
-**Statut :** version 0.2.0 — 2D et 3D, LaTeX, fenêtre interactive, export PNG, MP4, HTML et audio, voix de synthèse, lecteur web (WebAssembly).
+*[English version](README.en.md)*
+
+**Statut :** version 1.0.0 (langage stable : un fichier valide en 1.0 le reste en 1.x) — 2D et 3D, LaTeX, fenêtre interactive, export PNG, MP4, HTML et audio, voix de synthèse, lecteur web (WebAssembly).
 
 ---
 
@@ -78,7 +80,7 @@ Le compilateur lit ce fichier et ouvre une fenêtre avec l'animation — comme m
 | [Rust](https://rustup.rs) (via rustup) | oui | compiler Didact |
 | ALSA (`libasound2-dev`) + `pkg-config` | oui, **sous Linux** | le son (crate `cpal`) ; sans eux la compilation échoue |
 | [ffmpeg](https://ffmpeg.org) | pour `--export mp4` et `--export audio` | encodage vidéo et audio |
-| Piper ou autre synthèse vocale | pour `--voice` | voir `didact-voix.txt` |
+| [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) ou autre synthèse vocale | pour `--voice` | voir `didact-voix.txt` |
 | cible `wasm32-unknown-unknown` + `wasm-bindgen-cli` | pour le web et `--export html` | voir [Readme/WEB.md](Readme/WEB.md) |
 
 Sous Debian / Ubuntu :
@@ -118,7 +120,8 @@ Toutes les options : `cargo run -- --help`.
 
 ```
 didact/
-├── README.md            ← ce fichier
+├── README.md            ← ce fichier (README.en.md : en anglais)
+├── CHANGELOG.md, CONTRIBUTING.md
 ├── LICENSE              ← licence MIT
 ├── Readme/              ← REFERENCE, SPEC, ARCHITECTURE, DECISIONS, WEB
 ├── demo_*.dct           ← démos (une par thème) ; demo_audio/ : démo avec sons
@@ -146,13 +149,7 @@ Les fichiers produits par les exports (`.mp4`, `.mp3`, `.html`, `.png`) ne sont 
 
 ## Contribuer
 
-Pour contribuer :
-
-1. Lire `Readme/REFERENCE.md` puis `Readme/SPEC.md` (comprendre le langage)
-2. Lire `Readme/ARCHITECTURE.md` (comprendre le compilateur)
-3. Lire `Readme/DECISIONS.md` (voir ce qui est prioritaire)
-4. Vérifier que `cargo test` passe
-5. Ouvrir une issue ou une PR
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) : lire la documentation, respecter la stabilité du langage 1.0, faire passer `cargo test` et `--check` sur les démos. Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
