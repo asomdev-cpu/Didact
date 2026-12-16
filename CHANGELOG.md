@@ -18,6 +18,8 @@ Première version stable.
 - **Programmes publiés** pour Linux, Windows et macOS (Apple Silicon et Intel), avec le moteur web pour `--export html`, et leurs sommes de contrôle.
 - **Galerie de démos web** (GitHub Pages) : toutes les démos jouables dans le navigateur.
 - **Intégration continue** : compilation et tests sur les trois systèmes, `--check` sur toutes les démos, compilation WebAssembly.
+- **`subtitles : off`** dans `[config]` : les `comment` sont lus par la voix mais pas affichés (vidéos avec voix off). Seul ajout au langage depuis le gel de la SPEC 1.0 ; les fichiers existants ne changent pas.
+- **Nouvelles démos narrées** dans `demos/` : douze mini-cours d'une minute avec voix off (les anciens `demo_*.dct` restent comme tests).
 - **Relecture pédagogique** `didact cours.dct --review` : rythme, vitesse de lecture des sous-titres, questions sans temps de réflexion, temps morts, figures oubliées… selon un profil de vidéo (`# grille : intuition`, `rigoureux`…), avec `# voulu :` pour signaler un choix délibéré. Ne change pas le langage.
 - **Guide pédagogique** [Readme/PEDAGOGIE.md](Readme/PEDAGOGIE.md) pour qui écrit une vidéo, humain ou IA.
 - **Voix** : `didact-voix.txt` propose Pocket TTS (Kyutai) pour `--voice`, la voix intégrée de Didact Studio ; Piper reste donné en exemple.
