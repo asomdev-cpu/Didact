@@ -1,4 +1,4 @@
-use didact_lib::{check, lexer, output, parser, renderer, resolver, runtime, validator};
+use didact_lib::{check, lexer, output, parser, renderer, resolver, review, runtime, validator};
 
 use std::env;
 use std::fs;
@@ -21,6 +21,12 @@ Options :
       --format json         sortie lisible par un programme : une liste d'objets
                             {severity, code, line, time, figure, other, message}
                           code de retour : 0 rien, 2 seulement des avertissements, 1 des erreurs
+  --review                relecture pédagogique (prototype) : observations sur le rythme, les figures
+                          qui arrivent ou bougent ensemble, les sous-titres, les questions… avec le
+                          critère de la grille concerné ; ce ne sont pas des fautes
+      --format json         sortie lisible par un programme
+      --grille <profil>     profil de la vidéo (sinon `# grille : <profil>` dans le fichier)
+                          `# voulu : raison` sur la ligne avant un bloc ou une figure : plus signalé
   --export mp4            exporte la vidéo (nécessite ffmpeg)
       -o <fichier>          fichier de sortie (défaut : <nom>.mp4, ou <nom>_<LANG>.mp4 avec --lang)
       --fps <n>             images par seconde (défaut : 30)
@@ -59,6 +65,8 @@ fn main() {
     let mut voice = false;
     let mut voice_config: Option<String> = None;
     let mut check_mode = false;
+    let mut review_mode = false;
+    let mut grille: Option<String> = None;
     let mut json = false;
 
     let mut i = 0;
@@ -71,6 +79,11 @@ fn main() {
             "--debug" => debug = true,
             "--summary" => summary = true,
             "--check" => check_mode = true,
+            "--review" => review_mode = true,
+            "--grille" => {
+                i += 1;
+                grille = Some(args.get(i).cloned().unwrap_or_else(|| fail("--grille attend un profil, ex : intuition")));
+            }
             "--format" => {
                 i += 1;
                 json = match args.get(i).map(|s| s.as_str()) {
@@ -147,6 +160,22 @@ fn main() {
     });
     // Les fichiers des figures `image` sont cherchés à côté du .dct
     didact_lib::renderer::image::set_base_dir(std::path::Path::new(&filename).parent().unwrap_or(std::path::Path::new("")));
+
+    // ── Relecture pédagogique (--review) ──
+    if review_mode {
+        let mut r = review::review(&content, lang.as_deref()).unwrap_or_else(|errors| {
+            fail(&format!("✗ le fichier a des erreurs, à corriger d'abord avec --check :\n  {}", errors.join("\n  ")))
+        });
+        if grille.is_some() {
+            r.profile = grille;
+        }
+        if json {
+            println!("{}", r.to_json());
+        } else {
+            print!("{}", r.to_text(&filename));
+        }
+        return;
+    }
 
     // ── Vérification seule (--check) ──
     if check_mode {

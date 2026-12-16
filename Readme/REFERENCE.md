@@ -116,4 +116,4 @@ Mise en page : écran 16:9, marges d'environ 5 %, bas de l'écran (y < 12 %) ré
 
 ## Commandes
 
-`didact f.dct` (fenêtre) · `--check [--format json]` · `--png 2.5 img.png` · `--export mp4|html|audio` · `--voice` · `--lang EN` · `didact shift f.dct 16 +2`
+`didact f.dct` (fenêtre) · `--check [--format json]` · `--review [--grille intuition] [--format json]` (relecture pédagogique : observations, pas des fautes ; `# voulu : raison` avant un bloc ou une figure la fait taire) · `--png 2.5 img.png` · `--export mp4|html|audio` · `--voice` · `--lang EN` · `didact shift f.dct 16 +2`
