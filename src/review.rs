@@ -260,12 +260,15 @@ fn observe(doc: &ResolvedDocument, timeline: &Timeline, lang: Option<&str>) -> V
 
     // Un paramètre qui n'apparaît que dans des positions déplace ; sinon il change une forme ou un nombre
     let mut param_kinds: HashMap<String, MotionKind> = HashMap::new();
+    // figures dessinées à partir de chaque paramètre
+    let mut param_figs: HashMap<String, HashSet<String>> = HashMap::new();
     for (p, _) in &doc.params {
         let mut kind = None;
         for f in &doc.figures {
             for (key, v) in &f.properties {
                 let mentions = format!("{:?}", v).split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| w == p);
                 if mentions {
+                    param_figs.entry(p.clone()).or_default().insert(f.name.clone());
                     let k = if POSITION_KEYS.contains(&key.as_str()) { MotionKind::Displace } else { MotionKind::Change };
                     if kind != Some(MotionKind::Change) {
                         kind = Some(k);
@@ -373,9 +376,29 @@ fn observe(doc: &ResolvedDocument, timeline: &Timeline, lang: Option<&str>) -> V
         }
         let t = m.start + 1e-6;
         let now: Vec<&Motion> = starts.iter().copied().filter(|o| o.start <= t && t < o.end).collect();
-        let mut changing: Vec<String> = now.iter().filter(|o| o.kind == MotionKind::Change).map(|o| o.figure.clone()).collect();
-        changing.sort();
-        changing.dedup();
+        // Changements liés : même début, même durée, et une figure en commun (deux coefficients
+        // d'un même polynôme) ; un seul paramètre qui pilote une courbe et un nombre ne compte
+        // qu'une fois, puisque c'est une seule animation
+        let touched = |o: &Motion| -> HashSet<String> {
+            let mut set = param_figs.get(&o.figure).cloned().unwrap_or_default();
+            set.insert(o.figure.clone());
+            set
+        };
+        let mut linked: Vec<(i64, i64, HashSet<String>, Vec<String>)> = Vec::new();
+        for o in now.iter().filter(|o| o.kind == MotionKind::Change) {
+            let (s0, d0) = ((o.start * 1000.0).round() as i64, ((o.end - o.start) * 1000.0).round() as i64);
+            let set = touched(o);
+            match linked.iter_mut().find(|g| g.0 == s0 && g.1 == d0 && !g.2.is_disjoint(&set)) {
+                Some(g) => {
+                    g.2.extend(set);
+                    if !g.3.contains(&o.figure) {
+                        g.3.push(o.figure.clone());
+                    }
+                }
+                None => linked.push((s0, d0, set, vec![o.figure.clone()])),
+            }
+        }
+        let changing: Vec<String> = linked.iter().map(|g| g.3.join("+")).collect();
         // Groupes de déplacements : (animation, début, durée)
         let mut groups: Vec<(String, i64, i64, Vec<String>)> = Vec::new();
         for o in now.iter().filter(|o| o.kind == MotionKind::Displace) {
@@ -818,6 +841,18 @@ mod tests {
         let m: Vec<&Observation> = r.observations.iter().filter(|o| o.measure == "mouvements").collect();
         assert_eq!(m.len(), 1, "{:?}", r.observations);
         assert!(m[0].message.contains("changent"), "{}", m[0].message);
+    }
+
+    #[test]
+    fn coefficients_lies() {
+        // a et b pilotent la même courbe : une seule chose à regarder
+        let figs = "defparam a = 1\ndefparam b = 0\n\
+                    deffigure r =\n    type : axes\n    from : (10%, 10%)\n    to : (90%, 90%)\n    xrange : [-3, 3]\n    yrange : [-3, 3]\n\
+                    deffigure p =\n    type : plot\n    axes : r\n    expr : a*x^2 + b*x - 1\n\
+                    deffigure t =\n    type : text\n    content : \"a = #{a:1}\"\n    pos : (20%, 95%)\n";
+        let tl = "0.000 => {\n    start : [r, p, t]\n}\n1.000 => {\n    anim : [a to(2, 2s), b to(1, 2s)]\n}\n";
+        let r = run(figs, tl);
+        assert!(!measures(&r).contains(&"mouvements"), "{:?}", r.observations);
     }
 
     #[test]
